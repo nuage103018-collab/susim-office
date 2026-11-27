@@ -16,21 +16,21 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
-    --cream:#fffdf9;
-    --beige:#f8f3ec;
-    --beige-deep:#f2eade;
-    --ink:#4a3f36;
-    --ink-soft:#6d5f53;
-    --muted:#a2937f;
-    --terra:#cf8a70;
-    --terra-deep:#bf7458;
-    --terra-soft:#f6ddd0;
-    --mint:#9ec9a6;
-    --mint-soft:#e2f0e2;
-    --line:#efe5d8;
-    --card:#fffdfa;
-    --shadow:0 10px 28px rgba(122,96,68,.09);
-    --shadow-soft:0 4px 14px rgba(122,96,68,.07);
+    --cream:#ffffff;
+    --beige:#f4f8fc;
+    --beige-deep:#e9f1fa;
+    --ink:#1e3a5f;
+    --ink-soft:#3f5a7d;
+    --muted:#8aa0bb;
+    --terra:#4a7fd4;
+    --terra-deep:#2f66b8;
+    --terra-soft:#dbeafe;
+    --mint:#7fb2e6;
+    --mint-soft:#e3f0fb;
+    --line:#dbe5f1;
+    --card:#ffffff;
+    --shadow:0 10px 28px rgba(40,80,140,.10);
+    --shadow-soft:0 4px 14px rgba(40,80,140,.08);
     --radius:26px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,9 +39,9 @@
     font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
     color:var(--ink);
     background:
-      radial-gradient(1100px 460px at 8% -10%, #fdf1e6 0%, rgba(253,241,230,0) 70%),
-      radial-gradient(900px 420px at 100% 0%, #eef5ec 0%, rgba(238,245,236,0) 65%),
-      linear-gradient(180deg,#fbf6ef 0%,#f7f0e5 100%);
+      radial-gradient(1100px 460px at 8% -10%, #eaf4ff 0%, rgba(234,244,255,0) 70%),
+      radial-gradient(900px 420px at 100% 0%, #eefaf6 0%, rgba(238,250,246,0) 65%),
+      linear-gradient(180deg,#f8fbff 0%,#eaf1fa 100%);
     background-attachment:fixed;
     -webkit-font-smoothing:antialiased;
     line-height:1.5;
@@ -54,9 +54,9 @@
   header{display:flex;align-items:center;gap:14px}
   .logo{
     width:58px;height:58px;flex:0 0 58px;border-radius:19px;
-    background:linear-gradient(145deg,#fbe2d5,#f0bda6);
-    display:grid;place-items:center;font-size:29px;
-    box-shadow:0 8px 18px rgba(207,138,112,.28);
+    background:linear-gradient(145deg,#7fb2e6,#4a7fd4);
+    display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;
+    box-shadow:0 8px 18px rgba(74,127,212,.28);
   }
   .htext{flex:1;min-width:0}
   .htext h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.4px}
@@ -75,11 +75,11 @@
     font-size:13px;font-weight:600;color:var(--ink-soft);box-shadow:var(--shadow-soft)
   }
   .pill.time{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink-soft)}
-  .dot{width:8px;height:8px;border-radius:50%;background:#7dbf87;box-shadow:0 0 0 0 rgba(125,191,135,.6);animation:pulse 2.4s infinite}
+  .dot{width:8px;height:8px;border-radius:50%;background:#5cb482;box-shadow:0 0 0 0 rgba(125,191,135,.6);animation:pulse 2.4s infinite}
   @keyframes pulse{
-    0%{box-shadow:0 0 0 0 rgba(125,191,135,.55)}
-    70%{box-shadow:0 0 0 9px rgba(125,191,135,0)}
-    100%{box-shadow:0 0 0 0 rgba(125,191,135,0)}
+    0%{box-shadow:0 0 0 0 rgba(92,180,130,.55)}
+    70%{box-shadow:0 0 0 9px rgba(92,180,130,0)}
+    100%{box-shadow:0 0 0 0 rgba(92,180,130,0)}
   }
 
   /* tabs */
@@ -95,8 +95,8 @@
     cursor:pointer;transition:all .2s ease;letter-spacing:-.5px
   }
   .tabs button.active{
-    background:linear-gradient(145deg,#e6a189,#cf8468);
-    color:#fff;box-shadow:0 8px 16px rgba(207,132,104,.32)
+    background:linear-gradient(145deg,#6ba3e8,#4a7fd4);
+    color:#fff;box-shadow:0 8px 16px rgba(74,127,212,.32)
   }
 
   /* sections */
@@ -117,22 +117,22 @@
   .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
 
   /* map */
-  .map-card{padding:10px;background:linear-gradient(180deg,#fffdfa,#fdf8f1)}
-  .map-box{position:relative;border-radius:20px;overflow:hidden;background:#f7efe3}
+  .map-card{padding:10px;background:linear-gradient(180deg,#ffffff,#f6fafe)}
+  .map-box{position:relative;border-radius:20px;overflow:hidden;background:#eaf1fa}
   .map-box img{display:block;width:100%;height:auto}
   .badge{
     position:absolute;transform:translate(-50%,-50%);
     display:inline-flex;align-items:center;gap:7px;
-    background:rgba(255,253,249,.93);border:1px solid rgba(255,255,255,.9);
+    background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.95);
     border-radius:999px;padding:7px 13px 7px 10px;
     font-size:12.5px;font-weight:700;color:var(--ink);
-    box-shadow:0 6px 16px rgba(110,84,58,.18);
+    box-shadow:0 6px 16px rgba(30,58,95,.18);
     cursor:pointer;white-space:nowrap;transition:transform .18s ease, box-shadow .18s ease;
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
   }
   .badge .bd{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
   .badge:hover{transform:translate(-50%,-50%) scale(1.05)}
-  .badge.on{box-shadow:0 0 0 3px rgba(207,138,112,.35),0 8px 18px rgba(110,84,58,.2)}
+  .badge.on{box-shadow:0 0 0 3px rgba(74,127,212,.32),0 8px 18px rgba(30,58,95,.18)}
   .map-hint{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:11px 8px 3px;font-size:12px;color:var(--muted);font-weight:500
@@ -170,18 +170,18 @@
   }
   .tag{
     flex:0 0 auto;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;
-    background:var(--mint-soft);color:#4c7d55;border:1px solid #cfe6d2
+    background:var(--mint-soft);color:#2f66b8;border:1px solid #cfe0f6
   }
-  .tag.wait{background:#fdeee2;color:#a86a44;border-color:#f4d9c4}
-  .tag.rest{background:#eef0f4;color:#6b7484;border-color:#dfe3ea}
-  .tag.on{background:var(--mint-soft);color:#4c7d55;border-color:#cfe6d2}
+  .tag.wait{background:#eef5fd;color:#40679a;border-color:#d7e6f7}
+  .tag.rest{background:#eef2f7;color:#6d829c;border-color:#dfe7f0}
+  .tag.on{background:var(--mint-soft);color:#2f66b8;border-color:#cfe0f6}
 
   .date{flex:0 0 66px;font-size:11.5px;font-weight:800;color:var(--terra-deep);padding-top:2px;letter-spacing:-.2px}
   .btn{
     display:inline-flex;align-items:center;gap:7px;margin-top:14px;
-    background:linear-gradient(145deg,#e6a189,#cf8468);color:#fff;text-decoration:none;
+    background:linear-gradient(145deg,#6ba3e8,#4a7fd4);color:#fff;text-decoration:none;
     font-size:13px;font-weight:700;padding:11px 16px;border-radius:16px;
-    box-shadow:0 8px 16px rgba(207,132,104,.28)
+    box-shadow:0 8px 16px rgba(74,127,212,.28)
   }
   .btn.ghost{background:var(--beige);color:var(--ink-soft);box-shadow:none;border:1px solid var(--line)}
   ul.plain{margin:10px 0 0;padding:0;list-style:none}
@@ -192,7 +192,7 @@
   .team-card{display:flex;gap:14px;align-items:flex-start}
   .avatar{
     flex:0 0 56px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;
-    font-size:27px;background:linear-gradient(145deg,#fdf1e7,#f6e2d5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)
+    font-size:27px;background:linear-gradient(145deg,#f2f8ff,#dcebfa);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)
   }
   .team-card .t{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .handle{font-size:12px;color:var(--muted);font-weight:600}
@@ -203,7 +203,7 @@
   .note a{color:var(--terra-deep);text-decoration:none;font-weight:700}
   .toast{
     position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);
-    background:rgba(74,63,54,.94);color:#fff;font-size:12.5px;font-weight:600;padding:11px 18px;border-radius:999px;
+    background:rgba(30,58,95,.94);color:#fff;font-size:12.5px;font-weight:600;padding:11px 18px;border-radius:999px;
     opacity:0;pointer-events:none;transition:all .25s ease;z-index:60
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -212,7 +212,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">🍉</div>
+    <div class="logo">수</div>
     <div class="htext">
       <h1 id="appTitle">수심 비서실</h1>
       <p id="appSubtitle">수심 님 전용 합동 비서실</p>
@@ -246,7 +246,7 @@
       </div>
       <div class="map-hint">
         <div class="legend" id="legend"></div>
-        <span>햇살 좋은 뉴욕 오피스</span>
+        <span>블루 화이트 뉴욕 펜트하우스</span>
       </div>
     </div>
     <div class="card zone-detail" id="zoneDetail"></div>
@@ -294,9 +294,9 @@
 
 <script id="fallback-data" type="application/json">{
   "title": "수심 비서실",
-  "subtitle": "수심 님 전용 · 수박과 봉봉과 고양이가 함께하는 뉴욕 오피스",
+  "subtitle": "수심 님 전용 · 수박과 봉봉과 고양이가 함께하는 뉴욕 펜트하우스",
   "statusLabel": "비서 2명 가동 중",
-  "updatedAt": "2026-11-28T02:30:00+09:00",
+  "updatedAt": "2026-11-28T02:40:00+09:00",
   "repo": "https://github.com/nuage103018-collab/susim-office",
   "notionRoom": {
     "label": "🍉 수박(피클) 작업방",
@@ -307,8 +307,8 @@
       "id": "command",
       "name": "지휘실",
       "emoji": "🎧",
-      "x": 17,
-      "y": 60,
+      "x": 16,
+      "y": 62,
       "owner": "수박",
       "who": "🐰 토끼 수박",
       "desc": "통창 너머 뉴욕이 보이는 자리에서 수심 스토어 전체를 지휘해요",
@@ -322,8 +322,8 @@
       "id": "meeting",
       "name": "대회의실·작업실",
       "emoji": "🗓️",
-      "x": 47,
-      "y": 53,
+      "x": 57,
+      "y": 34,
       "owner": "수박 · 봉봉",
       "who": "🐹 햄스터 봉봉",
       "desc": "회의도 하고 위사 작업도 같이 하는 넓은 자리예요",
@@ -337,7 +337,7 @@
       "id": "lounge",
       "name": "라운지",
       "emoji": "☕",
-      "x": 85,
+      "x": 80,
       "y": 64,
       "owner": "고양이",
       "who": "🐱 고양이",
@@ -555,10 +555,9 @@
       .replace(/"/g,'&quot;');
   };
   var TONE_COLORS = {
-    command:'#cf8a70',
-    work:'#d6a95f',
-    meeting:'#8fbf98',
-    lounge:'#b9a9c9'
+    command:'#4a7fd4',
+    meeting:'#5f9bd8',
+    lounge:'#9ecbf0'
   };
   var fallback = {};
   try { fallback = JSON.parse(document.getElementById('fallback-data').textContent); } catch(e){}
@@ -589,7 +588,7 @@
     badges.innerHTML = '';
     legend.innerHTML = '';
     (DATA.zones || []).forEach(function(z){
-      var color = TONE_COLORS[z.id] || '#cf8a70';
+      var color = TONE_COLORS[z.id] || '#4a7fd4';
       var b = document.createElement('button');
       b.className = 'badge' + (z.id === selectedZone ? ' on' : '');
       b.style.left = z.x + '%';
