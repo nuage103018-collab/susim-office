@@ -12,7 +12,10 @@
 - `index.html` 화면이에요. `data.json`을 읽어서 그립니다
 - `data.json` 내용이에요. 여기만 고치면 화면이 바뀝니다
 - `office-map.png` 오피스 맵 그림이에요. 캐릭터가 없는 빈 스튜디오예요
-- `sprite-subak.png` `sprite-bongbong.png` `sprite-cat.png` 걷는 캐릭터 그림이에요. 배경은 투명해요
+- `sprite-subak.png` `sprite-subak-work.png` `sprite-subak-rest.png` 수박 포즈 그림이에요
+- `sprite-bongbong.png` `sprite-bongbong-work.png` `sprite-bongbong-rest.png` 봉봉 포즈 그림이에요
+- `sprite-cat.png` `sprite-cat-sleep.png` 고양이 포즈 그림이에요
+- 포즈 그림은 모두 배경이 투명한 PNG예요
 - `.nojekyll` 깃허브 페이지가 파일을 그대로 올려 주게 하는 표시예요
 
 ## 고치는 방법
@@ -39,6 +42,7 @@
 ## 오피스 맵 움직임
 
 - 세 캐릭터가 지휘실과 회의실과 라운지를 오가며 걸어 다녀요
+- 방에 서면 포즈가 바뀌어요. 작업 자리에서는 일하는 모습 라운지에서는 쉬는 모습 소파에서는 낮잠 자는 모습이에요
 - 오피스 맵 위 `✨ 움직임 ON` 단추로 멈추거나 다시 켤 수 있어요
 - 캐릭터나 방 이름을 누르면 그 공간 설명이 아래에 나와요
 
