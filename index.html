@@ -106,6 +106,20 @@
   .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 4px 12px}
   .sec-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
   .sec-head span{font-size:12.5px;color:var(--muted)}
+  .sec-tools{display:flex;align-items:center;gap:9px;min-width:0}
+  .motion-toggle{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--line);background:var(--cream);
+    border-radius:999px;padding:7px 12px;font:inherit;font-size:11.5px;font-weight:700;
+    color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow-soft);
+    white-space:nowrap;letter-spacing:-.3px;
+    transition:transform .16s ease, background .2s ease, color .2s ease, border-color .2s ease
+  }
+  .motion-toggle[aria-pressed="true"]{
+    background:linear-gradient(145deg,#eef7ff,#dbeafe);
+    border-color:#cfe0f6;color:var(--terra-deep)
+  }
+  .motion-toggle:active{transform:scale(.95)}
 
   .card{
     background:var(--card);border-radius:var(--radius);padding:18px;
@@ -118,10 +132,11 @@
 
   /* map */
   .map-card{padding:10px;background:linear-gradient(180deg,#ffffff,#f6fafe)}
-  .map-box{position:relative;border-radius:20px;overflow:hidden;background:#eaf1fa}
-  .map-box img{display:block;width:100%;height:auto}
+  .map-box{position:relative;border-radius:20px;overflow:hidden;background:#eaf1fa;isolation:isolate}
+  .map-box img{display:block;width:100%;height:auto;position:relative;z-index:0}
+  .badge-wrap{position:absolute;transform:translate(-50%,-50%);z-index:3}
   .badge{
-    position:absolute;transform:translate(-50%,-50%);
+    position:relative;
     display:inline-flex;align-items:center;gap:7px;
     background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.95);
     border-radius:999px;padding:7px 13px 7px 10px;
@@ -131,8 +146,101 @@
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
   }
   .badge .bd{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
-  .badge:hover{transform:translate(-50%,-50%) scale(1.05)}
+  .badge:hover{transform:scale(1.05)}
   .badge.on{box-shadow:0 0 0 3px rgba(74,127,212,.32),0 8px 18px rgba(30,58,95,.18)}
+
+  /* 걷는 캐릭터 */
+  .walkers{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .walker{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+  .walker-shadow{
+    position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(26,52,86,.28),rgba(26,52,86,0) 74%)
+  }
+  .walker-body{
+    position:absolute;left:0;top:0;transform:translate(-50%,-100%);
+    transform-origin:50% 100%;cursor:pointer;pointer-events:auto;
+    transition:transform .18s ease
+  }
+  .walker-flip{display:block;transform-origin:50% 100%}
+  .walker-body img{
+    display:block;width:auto;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+    transform-origin:50% 100%
+  }
+  .motion .walker.walking .walker-body img{animation:stride .46s ease-in-out infinite}
+  .motion .walker.paused .walker-body img{animation:chew 3.8s ease-in-out infinite}
+  @keyframes stride{
+    0%,100%{transform:translateY(0) rotate(-1.4deg)}
+    50%{transform:translateY(-3px) rotate(1.4deg)}
+  }
+  @keyframes chew{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-1.6px)}
+  }
+  .walker-tag{
+    position:absolute;left:0;bottom:calc(var(--sh) + 7px);transform:translateX(-50%);
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    font-size:9.5px;font-weight:700;letter-spacing:-.2px;color:#3f5a7d;
+    background:rgba(255,255,255,.82);border-radius:999px;padding:2px 7px 2px 5px;
+    box-shadow:0 2px 7px rgba(30,58,95,.12);pointer-events:none
+  }
+  .walker-tag i{width:5px;height:5px;border-radius:50%;flex:0 0 5px;opacity:.9}
+  .walker:hover .walker-body{transform:translate(-50%,-100%) translateY(-2px)}
+  .motion .walker-tag{animation:breathe 4.9s ease-in-out infinite}
+
+  /* 모션 */
+  .motion .badge-wrap{animation:floaty 6.8s ease-in-out infinite}
+  @keyframes floaty{
+    0%,100%{transform:translate(-50%,-50%) translateY(0)}
+    50%{transform:translate(-50%,-50%) translateY(-5px)}
+  }
+  @keyframes breathe{
+    0%,100%{opacity:.65;transform:translateX(-50%) translateY(1px)}
+    50%{opacity:1;transform:translateX(-50%) translateY(-2px)}
+  }
+  .motion .badge .bd.live{animation:livepulse 2.8s ease-out infinite}
+  @keyframes livepulse{
+    0%{box-shadow:0 0 0 0 rgba(74,127,212,.55)}
+    70%{box-shadow:0 0 0 7px rgba(74,127,212,0)}
+    100%{box-shadow:0 0 0 0 rgba(74,127,212,0)}
+  }
+  .motion .badge .bd.idle{animation:idleglow 5.6s ease-in-out infinite}
+  @keyframes idleglow{
+    0%,100%{opacity:.55;transform:scale(.92)}
+    50%{opacity:1;transform:scale(1.06)}
+  }
+
+  /* 환경광 레이어 */
+  .fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .fx span{position:absolute;display:block;opacity:0}
+  .fx-day{inset:0;background:radial-gradient(58% 46% at 76% 4%,rgba(255,240,214,.60),rgba(255,240,214,0) 72%)}
+  .motion .fx-day{animation:dayShift 15s ease-in-out infinite}
+  @keyframes dayShift{
+    0%,100%{opacity:.30;transform:translateY(0)}
+    50%{opacity:.62;transform:translateY(-1.6%)}
+  }
+  .fx-glass{
+    left:-6%;right:-6%;top:54%;bottom:13%;
+    background:linear-gradient(102deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.34) 47%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.18) 54%,rgba(255,255,255,0) 62%)
+  }
+  .motion .fx-glass{animation:glassSweep 12.5s ease-in-out infinite}
+  @keyframes glassSweep{
+    0%{opacity:0;transform:translateX(-42%)}
+    14%{opacity:.55}
+    52%{opacity:.30}
+    74%,100%{opacity:0;transform:translateX(42%)}
+  }
+  .fx-street{inset:0;background:radial-gradient(22% 15% at 37% 91%,rgba(255,190,105,.55),rgba(255,190,105,0) 72%)}
+  .motion .fx-street{animation:streetPulse 7.6s ease-in-out infinite}
+  @keyframes streetPulse{
+    0%,100%{opacity:.26}
+    50%{opacity:.66}
+  }
+  .fx-cafe{inset:0;background:radial-gradient(16% 12% at 18% 74%,rgba(255,226,178,.50),rgba(255,226,178,0) 70%)}
+  .motion .fx-cafe{animation:cafeGlow 9.4s ease-in-out infinite;animation-delay:-3s}
+  @keyframes cafeGlow{
+    0%,100%{opacity:.22}
+    50%{opacity:.55}
+  }
   .map-hint{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:11px 8px 3px;font-size:12px;color:var(--muted);font-weight:500
@@ -237,11 +345,21 @@
   <section class="panel active" id="panel-map">
     <div class="sec-head">
       <h2>오피스 맵</h2>
-      <span>공간을 눌러 보세요</span>
+      <div class="sec-tools">
+        <span class="hint">공간을 눌러 보세요</span>
+        <button class="motion-toggle" id="motionBtn" type="button" aria-pressed="true">✨ 움직임 ON</button>
+      </div>
     </div>
     <div class="card map-card">
-      <div class="map-box">
+      <div class="map-box" id="mapBox">
         <img src="office-map.png" alt="수심 비서실 오피스 맵">
+        <div class="fx" aria-hidden="true">
+          <span class="fx-day"></span>
+          <span class="fx-glass"></span>
+          <span class="fx-street"></span>
+          <span class="fx-cafe"></span>
+        </div>
+        <div id="walkers" class="walkers"></div>
         <div id="badges"></div>
       </div>
       <div class="map-hint">
@@ -559,6 +677,53 @@
     meeting:'#5f9bd8',
     lounge:'#9ecbf0'
   };
+  var ZONE_LIVE = { command:true, meeting:true };
+
+  /* 캐릭터 이동 경로 (오피스 맵 대비 백분율) */
+  var WALKERS = [
+    {
+      id:'subak', zone:'command', name:'수박', color:'#4a7fd4',
+      sprite:'sprite-subak.png', size:0.145,
+      route:[
+        { x:25.5, y:50.5, label:'작업 중', wait:6 },
+        { x:34, y:52.5, label:'작업실 정리', wait:2.4 },
+        { x:43, y:52, label:'회의 준비', wait:3 },
+        { x:50, y:54, label:'회의 중', wait:5 },
+        { x:59, y:55, label:'라운지 쪽', wait:1.6 },
+        { x:68, y:56, label:'라운지 인사', wait:3.4 },
+        { x:57, y:54, label:'돌아가는 중', wait:1.4 },
+        { x:50, y:53, label:'마무리 회의', wait:4 },
+        { x:38, y:51, label:'작업실 확인', wait:2.2 }
+      ]
+    },
+    {
+      id:'bongbong', zone:'meeting', name:'봉봉', color:'#5f9bd8',
+      sprite:'sprite-bongbong.png', size:0.125,
+      route:[
+        { x:50, y:50, label:'회의 자료', wait:4.2 },
+        { x:57, y:53, label:'라운지 쪽', wait:1.4 },
+        { x:66, y:55, label:'고양이와 수다', wait:3.8 },
+        { x:74, y:56, label:'라운지 산책', wait:2.6 },
+        { x:66, y:54, label:'회의실로', wait:1.4 },
+        { x:52, y:52, label:'회의 진행', wait:4.4 },
+        { x:42, y:51, label:'수박과 상의', wait:4 },
+        { x:33, y:52, label:'지휘실 인사', wait:3 }
+      ]
+    },
+    {
+      id:'cat', zone:'lounge', name:'고양이', color:'#9ecbf0',
+      sprite:'sprite-cat.png', size:0.112,
+      route:[
+        { x:78, y:54.5, label:'창가 산책', wait:3.2 },
+        { x:70, y:57, label:'소파 앞', wait:3.6 },
+        { x:64, y:56.5, label:'봉봉 기다리기', wait:3 },
+        { x:72, y:55.5, label:'기지개', wait:2.6 },
+        { x:83, y:53.5, label:'햇살 쬐기', wait:3.4 }
+      ]
+    }
+  ];
+  var walkRaf = null;
+  var lastFrame = 0;
   var fallback = {};
   try { fallback = JSON.parse(document.getElementById('fallback-data').textContent); } catch(e){}
   var DATA = fallback;
@@ -587,16 +752,22 @@
     var legend = document.getElementById('legend');
     badges.innerHTML = '';
     legend.innerHTML = '';
-    (DATA.zones || []).forEach(function(z){
+    (DATA.zones || []).forEach(function(z, i){
       var color = TONE_COLORS[z.id] || '#4a7fd4';
+      var wrap = document.createElement('div');
+      wrap.className = 'badge-wrap';
+      wrap.style.left = z.x + '%';
+      wrap.style.top = z.y + '%';
+      wrap.style.animationDuration = (6.4 + i * 0.8) + 's';
+      wrap.style.animationDelay = (-i * 1.9) + 's';
+
       var b = document.createElement('button');
       b.className = 'badge' + (z.id === selectedZone ? ' on' : '');
-      b.style.left = z.x + '%';
-      b.style.top = z.y + '%';
       b.setAttribute('data-zone', z.id);
-      b.innerHTML = '<i class="bd" style="background:' + color + '"></i>' + esc(z.name);
+      b.innerHTML = '<i class="bd ' + (ZONE_LIVE[z.id] ? 'live' : 'idle') + '" style="background:' + color + '"></i>' + esc(z.name);
       b.addEventListener('click', function(){ selectZone(z.id); });
-      badges.appendChild(b);
+      wrap.appendChild(b);
+      badges.appendChild(wrap);
 
       var lg = document.createElement('i');
       lg.innerHTML = '<b style="background:' + color + '"></b>' + esc(z.name);
@@ -628,6 +799,135 @@
       b.classList.toggle('on', b.getAttribute('data-zone') === id);
     });
     renderZoneDetail();
+  }
+
+  /* 걷는 캐릭터 엔진 */
+  function placeWalker(w){
+    var box = document.getElementById('mapBox');
+    if (!box || !w.el) return;
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    var px = w.pos.x / 100 * W;
+    var py = w.pos.y / 100 * H;
+    var boost = W < 460 ? 1.34 : (W < 620 ? 1.12 : 1);
+    var depth = 0.88 + (w.pos.y - 46) * 0.012;
+    var hh = H * w.size * boost * Math.max(0.84, Math.min(1.04, depth));
+    w.el.style.transform = 'translate3d(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px,0)';
+    w.el.style.zIndex = String(2 + Math.round(w.pos.y));
+    w.el.style.setProperty('--sh', hh.toFixed(1) + 'px');
+    w.img.style.height = hh.toFixed(1) + 'px';
+    w.shadow.style.width = (hh * 0.46).toFixed(1) + 'px';
+    w.shadow.style.height = (hh * 0.14).toFixed(1) + 'px';
+  }
+
+  function setWalkerLabel(w, text){
+    w.label = text;
+    w.txt.textContent = w.name + ' · ' + text;
+  }
+
+  function buildWalkers(){
+    var layer = document.getElementById('walkers');
+    if (!layer || layer.getAttribute('data-built')) return;
+    layer.setAttribute('data-built', '1');
+    WALKERS.forEach(function(w, idx){
+      var el = document.createElement('div');
+      el.className = 'walker paused';
+      el.setAttribute('data-zone', w.zone);
+      el.innerHTML =
+        '<span class="walker-shadow"></span>' +
+        '<span class="walker-body"><span class="walker-flip"><img src="' + w.sprite + '" alt="' + esc(w.name) + ' 캐릭터"></span></span>' +
+        '<span class="walker-tag"><i style="background:' + w.color + '"></i><span class="walker-txt"></span></span>';
+      layer.appendChild(el);
+      w.el = el;
+      w.img = el.querySelector('img');
+      w.flip = el.querySelector('.walker-flip');
+      w.shadow = el.querySelector('.walker-shadow');
+      w.txt = el.querySelector('.walker-txt');
+      w.pos = { x: w.route[0].x, y: w.route[0].y };
+      w.from = { x: w.pos.x, y: w.pos.y };
+      w.target = 1 % w.route.length;
+      w.phase = 'pause';
+      w.pauseLeft = 1.2 + idx * 1.4;
+      w.dur = 1;
+      w.walked = 0;
+      w.face = 1;
+      setWalkerLabel(w, w.route[0].label);
+      el.querySelector('.walker-body').addEventListener('click', function(){ pickWalker(w); });
+      w.img.addEventListener('load', function(){ placeWalker(w); });
+      placeWalker(w);
+    });
+  }
+
+  function walkDistance(a, b){
+    var dx = b.x - a.x;
+    var dy = (b.y - a.y) * 1.5;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function advanceWalker(w, dt){
+    var route = w.route;
+    if (w.phase === 'pause'){
+      w.pauseLeft -= dt;
+      if (w.pauseLeft > 0) return;
+      var next = route[w.target];
+      w.phase = 'walk';
+      w.from = { x: w.pos.x, y: w.pos.y };
+      w.walked = 0;
+      w.dur = Math.max(0.9, walkDistance(w.from, next) / 5.4);
+      w.el.classList.remove('paused');
+      w.el.classList.add('walking');
+      setWalkerLabel(w, '이동 중');
+      return;
+    }
+    w.walked += dt;
+    var p = Math.min(1, w.walked / w.dur);
+    var e = p * p * (3 - 2 * p);
+    var t = route[w.target];
+    w.pos.x = w.from.x + (t.x - w.from.x) * e;
+    w.pos.y = w.from.y + (t.y - w.from.y) * e;
+    var dx = t.x - w.from.x;
+    if (Math.abs(dx) > 0.5) w.face = dx < 0 ? -1 : 1;
+    w.flip.style.transform = 'scaleX(' + w.face + ')';
+    placeWalker(w);
+    if (p >= 1){
+      w.phase = 'pause';
+      w.el.classList.remove('walking');
+      w.el.classList.add('paused');
+      w.pauseLeft = t.wait || 2.5;
+      setWalkerLabel(w, t.label || '쉬는 중');
+      w.target = (w.target + 1) % route.length;
+    }
+  }
+
+  function walkFrame(ts){
+    if (!walkRaf) return;
+    var dt = lastFrame ? (ts - lastFrame) / 1000 : 0.016;
+    lastFrame = ts;
+    if (dt > 0.06) dt = 0.06;
+    for (var i = 0; i < WALKERS.length; i++){
+      if (WALKERS[i].el) advanceWalker(WALKERS[i], dt);
+    }
+    walkRaf = requestAnimationFrame(walkFrame);
+  }
+
+  function startWalk(){
+    if (walkRaf) return;
+    lastFrame = 0;
+    walkRaf = requestAnimationFrame(walkFrame);
+  }
+
+  function stopWalk(){
+    if (!walkRaf) return;
+    cancelAnimationFrame(walkRaf);
+    walkRaf = null;
+    lastFrame = 0;
+  }
+
+  function pickWalker(w){
+    var z = null;
+    (DATA.zones || []).forEach(function(x){ if (x.id === w.zone) z = x; });
+    selectZone(w.zone);
+    showToast(w.name + ' · ' + (z ? z.name : '오피스') + ' · ' + (w.label || '이동 중'));
   }
 
   function renderWork(){
@@ -775,6 +1075,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(p){
       p.classList.toggle('active', p.id === 'panel-' + tab);
     });
+    WALKERS.forEach(placeWalker);
+    syncWalk();
   }
 
   document.getElementById('tabs').addEventListener('click', function(e){
@@ -788,6 +1090,37 @@
 
   document.getElementById('refreshBtn').addEventListener('click', function(){
     load(true);
+  });
+
+  /* 움직임 켜기와 끄기 */
+  var mapBox = document.getElementById('mapBox');
+  var motionBtn = document.getElementById('motionBtn');
+  function syncWalk(){
+    var panel = document.getElementById('panel-map');
+    var visible = !document.hidden && panel && panel.classList.contains('active');
+    if (mapBox.classList.contains('motion') && visible) startWalk();
+    else stopWalk();
+  }
+  function setMotion(on){
+    if (on) mapBox.classList.add('motion');
+    else mapBox.classList.remove('motion');
+    motionBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    motionBtn.textContent = on ? '✨ 움직임 ON' : '⏸️ 움직임 OFF';
+    try { localStorage.setItem('susim-motion', on ? 'on' : 'off'); } catch(e){}
+    syncWalk();
+  }
+  var motionOn = true;
+  try { if (localStorage.getItem('susim-motion') === 'off') motionOn = false; } catch(e){}
+  setMotion(motionOn);
+  motionBtn.addEventListener('click', function(){
+    setMotion(motionBtn.getAttribute('aria-pressed') !== 'true');
+  });
+  document.addEventListener('visibilitychange', syncWalk);
+  window.addEventListener('resize', function(){
+    WALKERS.forEach(placeWalker);
+  });
+  window.addEventListener('load', function(){
+    WALKERS.forEach(placeWalker);
   });
 
   var RAW_MAIN = 'https://raw.githubusercontent.com/nuage103018-collab/susim-office/main/data.json';
@@ -831,6 +1164,9 @@
   var startTab = (location.hash || '').replace('#','');
   if (['map','work','meeting','team','memo'].indexOf(startTab) > -1) activate(startTab);
   renderAll();
+  buildWalkers();
+  WALKERS.forEach(placeWalker);
+  syncWalk();
   load(false);
 })();
 </script>
