@@ -246,7 +246,7 @@
       </div>
       <div class="map-hint">
         <div class="legend" id="legend"></div>
-        <span>블루 화이트 뉴욕 펜트하우스</span>
+        <span>뉴욕 소호 스트리트 스튜디오</span>
       </div>
     </div>
     <div class="card zone-detail" id="zoneDetail"></div>
@@ -296,7 +296,7 @@
   "title": "수심 비서실",
   "subtitle": "수심 님 전용 · 수박과 봉봉과 고양이가 함께하는 뉴욕 스튜디오",
   "statusLabel": "비서 2명 가동 중",
-  "updatedAt": "2026-11-28T02:55:00+09:00",
+  "updatedAt": "2026-11-28T03:00:00+09:00",
   "repo": "https://github.com/nuage103018-collab/susim-office",
   "notionRoom": {
     "label": "🍉 수박(피클) 작업방",
@@ -445,7 +445,7 @@
         "title": "업데이트 방법",
         "items": [
           "data.json만 고치면 화면이 그대로 바뀌어요",
-          "저장하고 1분쯤 지나 새로고침하면 반영돼요",
+          "깃허브 웹에서 고치면 몇 분 안에 페이지에 나타나요",
           "커밋 메시지는 [수박] 또는 [봉봉]으로 시작해요"
         ]
       },
@@ -790,10 +790,19 @@
     load(true);
   });
 
+  var RAW_MAIN = 'https://raw.githubusercontent.com/nuage103018-collab/susim-office/main/data.json';
+
+  function fetchJson(url){
+    return fetch(url, { cache: 'no-store' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
   function load(manual){
-    var url = 'data.json?t=' + Date.now();
-    return fetch(url, { cache: 'no-store' })
-      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    var stamp = '?t=' + Date.now();
+    return fetchJson('data.json' + stamp)
+      .catch(function(){ return fetchJson(RAW_MAIN + stamp); })
       .then(function(json){
         if (json && typeof json === 'object') DATA = json;
         var stillThere = (DATA.zones || []).some(function(z){ return z.id === selectedZone; });
