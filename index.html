@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f3ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="수심 비서실">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="수심 님 전용 합동 비서실">
+<title>수심 비서실</title>
+<link rel="apple-touch-icon" href="office-map.png">
+<link rel="icon" href="office-map.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --cream:#fffdf9;
+    --beige:#f8f3ec;
+    --beige-deep:#f2eade;
+    --ink:#4a3f36;
+    --ink-soft:#6d5f53;
+    --muted:#a2937f;
+    --terra:#cf8a70;
+    --terra-deep:#bf7458;
+    --terra-soft:#f6ddd0;
+    --mint:#9ec9a6;
+    --mint-soft:#e2f0e2;
+    --line:#efe5d8;
+    --card:#fffdfa;
+    --shadow:0 10px 28px rgba(122,96,68,.09);
+    --shadow-soft:0 4px 14px rgba(122,96,68,.07);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 460px at 8% -10%, #fdf1e6 0%, rgba(253,241,230,0) 70%),
+      radial-gradient(900px 420px at 100% 0%, #eef5ec 0%, rgba(238,245,236,0) 65%),
+      linear-gradient(180deg,#fbf6ef 0%,#f7f0e5 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 56px}
+
+  /* header */
+  header{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:58px;height:58px;flex:0 0 58px;border-radius:19px;
+    background:linear-gradient(145deg,#fbe2d5,#f0bda6);
+    display:grid;place-items:center;font-size:29px;
+    box-shadow:0 8px 18px rgba(207,138,112,.28);
+  }
+  .htext{flex:1;min-width:0}
+  .htext h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.4px}
+  .htext p{margin:4px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .refresh{
+    flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);
+    background:var(--cream);font-size:17px;cursor:pointer;box-shadow:var(--shadow-soft);
+    display:grid;place-items:center;transition:transform .18s ease
+  }
+  .refresh:active{transform:rotate(90deg) scale(.94)}
+
+  .pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;background:var(--cream);
+    border:1px solid var(--line);border-radius:999px;padding:9px 15px;
+    font-size:13px;font-weight:600;color:var(--ink-soft);box-shadow:var(--shadow-soft)
+  }
+  .pill.time{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink-soft)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#7dbf87;box-shadow:0 0 0 0 rgba(125,191,135,.6);animation:pulse 2.4s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(125,191,135,.55)}
+    70%{box-shadow:0 0 0 9px rgba(125,191,135,0)}
+    100%{box-shadow:0 0 0 0 rgba(125,191,135,0)}
+  }
+
+  /* tabs */
+  .tabs{
+    margin-top:18px;background:var(--cream);border-radius:26px;padding:7px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7);
+    position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:30;
+  }
+  @media (min-width:620px){.tabs{grid-template-columns:repeat(5,1fr)}}
+  .tabs button{
+    border:0;background:transparent;border-radius:19px;padding:11px 4px;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;transition:all .2s ease;letter-spacing:-.2px
+  }
+  .tabs button.active{
+    background:linear-gradient(145deg,#e6a189,#cf8468);
+    color:#fff;box-shadow:0 8px 16px rgba(207,132,104,.32)
+  }
+
+  /* sections */
+  .panel{display:none;animation:fade .28s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 4px 12px}
+  .sec-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+  .sec-head span{font-size:12.5px;color:var(--muted)}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.85)
+  }
+  .card + .card{margin-top:14px}
+  .card h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+  .card .sub{margin:5px 0 0;font-size:12.5px;color:var(--muted);font-weight:500}
+  .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+
+  /* map */
+  .map-card{padding:10px;background:linear-gradient(180deg,#fffdfa,#fdf8f1)}
+  .map-box{position:relative;border-radius:20px;overflow:hidden;background:#f7efe3}
+  .map-box img{display:block;width:100%;height:auto}
+  .badge{
+    position:absolute;transform:translate(-50%,-50%);
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(255,253,249,.93);border:1px solid rgba(255,255,255,.9);
+    border-radius:999px;padding:7px 13px 7px 10px;
+    font-size:12.5px;font-weight:700;color:var(--ink);
+    box-shadow:0 6px 16px rgba(110,84,58,.18);
+    cursor:pointer;white-space:nowrap;transition:transform .18s ease, box-shadow .18s ease;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
+  }
+  .badge .bd{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+  .badge:hover{transform:translate(-50%,-50%) scale(1.05)}
+  .badge.on{box-shadow:0 0 0 3px rgba(207,138,112,.35),0 8px 18px rgba(110,84,58,.2)}
+  .map-hint{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 8px 3px;font-size:12px;color:var(--muted);font-weight:500
+  }
+  .legend{display:flex;gap:10px;flex-wrap:wrap}
+  .legend i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;color:var(--muted)}
+  .legend i b{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+  .zone-detail{margin-top:14px}
+  .zone-top{display:flex;align-items:center;gap:11px}
+  .zone-emoji{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:21px;background:var(--terra-soft)}
+  .zone-top h3{font-size:16px}
+  .zone-top .sub{margin-top:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .chip{
+    font-size:12px;font-weight:600;color:var(--ink-soft);background:var(--beige);
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px
+  }
+
+  /* lists */
+  .item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .item:last-child{border-bottom:0;padding-bottom:0}
+  .item:first-child{padding-top:0}
+  .num{
+    flex:0 0 40px;height:40px;border-radius:14px;display:grid;place-items:center;
+    background:var(--beige);font-size:12px;font-weight:800;color:var(--terra-deep)
+  }
+  .grow{flex:1;min-width:0}
+  .t{font-size:14px;font-weight:700;letter-spacing:-.2px}
+  .d{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500}
+  .code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;color:var(--ink-soft);letter-spacing:.2px;
+    background:var(--beige);border-radius:8px;padding:3px 7px;display:inline-block;margin-top:6px
+  }
+  .tag{
+    flex:0 0 auto;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;
+    background:var(--mint-soft);color:#4c7d55;border:1px solid #cfe6d2
+  }
+  .tag.wait{background:#fdeee2;color:#a86a44;border-color:#f4d9c4}
+  .tag.rest{background:#eef0f4;color:#6b7484;border-color:#dfe3ea}
+  .tag.on{background:var(--mint-soft);color:#4c7d55;border-color:#cfe6d2}
+
+  .date{flex:0 0 66px;font-size:11.5px;font-weight:800;color:var(--terra-deep);padding-top:2px;letter-spacing:-.2px}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+    background:linear-gradient(145deg,#e6a189,#cf8468);color:#fff;text-decoration:none;
+    font-size:13px;font-weight:700;padding:11px 16px;border-radius:16px;
+    box-shadow:0 8px 16px rgba(207,132,104,.28)
+  }
+  .btn.ghost{background:var(--beige);color:var(--ink-soft);box-shadow:none;border:1px solid var(--line)}
+  ul.plain{margin:10px 0 0;padding:0;list-style:none}
+  ul.plain li{position:relative;padding-left:16px;font-size:13.5px;color:var(--ink-soft);margin:8px 0;font-weight:500;line-height:1.55}
+  ul.plain li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--terra-soft);border:1.5px solid var(--terra)}
+  ul.check li::before{content:"✓";border:0;background:none;color:var(--mint);font-weight:900;left:0;top:0;font-size:12px}
+
+  .team-card{display:flex;gap:14px;align-items:flex-start}
+  .avatar{
+    flex:0 0 56px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;
+    font-size:27px;background:linear-gradient(145deg,#fdf1e7,#f6e2d5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)
+  }
+  .team-card .t{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .handle{font-size:12px;color:var(--muted);font-weight:600}
+
+  .note{
+    margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.7
+  }
+  .note a{color:var(--terra-deep);text-decoration:none;font-weight:700}
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px);
+    background:rgba(74,63,54,.94);color:#fff;font-size:12.5px;font-weight:600;padding:11px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:60
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🍉</div>
+    <div class="htext">
+      <h1 id="appTitle">수심 비서실</h1>
+      <p id="appSubtitle">수심 님 전용 합동 비서실</p>
+    </div>
+    <button class="refresh" id="refreshBtn" aria-label="새로고침">⟳</button>
+  </header>
+
+  <div class="pills">
+    <span class="pill"><i class="dot"></i><span id="statusLabel">비서 2명 가동 중</span></span>
+    <span class="pill time" id="updatedAt">불러오는 중</span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="map" class="active">오피스 맵</button>
+    <button data-tab="work">작업실</button>
+    <button data-tab="meeting">회의실</button>
+    <button data-tab="team">비서현황</button>
+    <button data-tab="memo">메모</button>
+  </nav>
+
+  <!-- 오피스 맵 -->
+  <section class="panel active" id="panel-map">
+    <div class="sec-head">
+      <h2>오피스 맵</h2>
+      <span>공간을 눌러 보세요</span>
+    </div>
+    <div class="card map-card">
+      <div class="map-box">
+        <img src="office-map.png" alt="수심 비서실 오피스 맵">
+        <div id="badges"></div>
+      </div>
+      <div class="map-hint">
+        <div class="legend" id="legend"></div>
+        <span>귀여운 클레이 3D 오피스</span>
+      </div>
+    </div>
+    <div class="card zone-detail" id="zoneDetail"></div>
+  </section>
+
+  <!-- 작업실 -->
+  <section class="panel" id="panel-work">
+    <div class="sec-head">
+      <h2>작업실</h2>
+      <span>오늘 할 일과 일정</span>
+    </div>
+    <div id="workBody"></div>
+  </section>
+
+  <!-- 회의실 -->
+  <section class="panel" id="panel-meeting">
+    <div class="sec-head">
+      <h2>회의실</h2>
+      <span>수박 · 봉봉 · 고양이</span>
+    </div>
+    <div id="meetingBody"></div>
+  </section>
+
+  <!-- 비서현황 -->
+  <section class="panel" id="panel-team">
+    <div class="sec-head">
+      <h2>비서현황</h2>
+      <span>지금 누가 일하고 있나요</span>
+    </div>
+    <div id="teamBody"></div>
+  </section>
+
+  <!-- 메모 -->
+  <section class="panel" id="panel-memo">
+    <div class="sec-head">
+      <h2>메모</h2>
+      <span>수심 운영 규칙</span>
+    </div>
+    <div id="memoBody"></div>
+  </section>
+
+  <p class="note" id="footerNote"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="fallback-data" type="application/json">{
+  "title": "수심 비서실",
+  "subtitle": "수심 님 전용 · 수박과 봉봉과 고양이가 함께하는 작은 사무실",
+  "statusLabel": "비서 2명 가동 중",
+  "updatedAt": "2026-11-28T02:15:00+09:00",
+  "repo": "https://github.com/nuage103018-collab/susim-office",
+  "notionRoom": {
+    "label": "🍉 수박(피클) 작업방",
+    "url": "https://app.notion.com/p/42500ed35de681e7885cdf0c87a702b5"
+  },
+  "zones": [
+    {
+      "id": "command",
+      "name": "지휘실",
+      "emoji": "🎧",
+      "x": 80,
+      "y": 69,
+      "owner": "수박",
+      "who": "🐰 토끼 수박",
+      "desc": "수심 스토어 전체를 지휘하는 자리예요",
+      "points": [
+        "노션 업무 캘린더 확인",
+        "깃허브 비서실 관리",
+        "이번 주 할 일 정리"
+      ]
+    },
+    {
+      "id": "work",
+      "name": "작업실",
+      "emoji": "✂️",
+      "x": 13,
+      "y": 47,
+      "owner": "봉봉",
+      "who": "🐹 햄스터 봉봉",
+      "desc": "상세페이지와 문구를 다듬는 자리예요",
+      "points": [
+        "위사 HTML 제작",
+        "상품 상세 문구 검수",
+        "로지아이 택배 예약"
+      ]
+    },
+    {
+      "id": "meeting",
+      "name": "대회의실",
+      "emoji": "🗓️",
+      "x": 47,
+      "y": 50,
+      "owner": "수박 · 봉봉 · 고양이",
+      "who": "셋이 같이 쓰는 자리",
+      "desc": "오늘 할 일과 다음 주 일정을 같이 맞추는 자리예요",
+      "points": [
+        "오늘 할 일 나누기",
+        "다음 주 일정 맞추기",
+        "서로 맡은 일 공유"
+      ]
+    },
+    {
+      "id": "lounge",
+      "name": "라운지",
+      "emoji": "☕",
+      "x": 41,
+      "y": 78,
+      "owner": "고양이",
+      "who": "🐱 고양이",
+      "desc": "고양이가 쉬면서 봉봉의 개인 업무 이야기를 들어 주는 자리예요",
+      "points": [
+        "잠깐 쉬어 가기",
+        "봉봉 개인 업무 정리",
+        "다음 이야기 준비"
+      ]
+    }
+  ],
+  "work": {
+    "routines": [
+      {
+        "emoji": "🔍",
+        "title": "수심 블로그 후기 주간 체크",
+        "when": "매주 월요일 09:30",
+        "next": "다음 체크 11/30 월요일",
+        "desc": "수심 스토어와 susim_things 관련 새 블로그 글과 후기를 찾아서 정리해요"
+      },
+      {
+        "emoji": "📦",
+        "title": "로지아이 방문택배 예약",
+        "when": "출고 있는 날 아침",
+        "next": "오늘 4건 예약 완료",
+        "desc": "예약번호를 받아 두고 수심 님께 한 번에 알려 드려요"
+      }
+    ],
+    "deliveries": {
+      "title": "오늘의 택배",
+      "subtitle": "11/28 로지아이 롯데택배 방문택배 4건",
+      "note": "건당 3800원 택배페이 후불 결제예요",
+      "items": [
+        {
+          "no": "1차",
+          "item": "다이어리",
+          "status": "예약완료",
+          "code": "261128014529795"
+        },
+        {
+          "no": "2차",
+          "item": "쿠션",
+          "status": "예약완료",
+          "code": "261128015217493"
+        },
+        {
+          "no": "3차",
+          "item": "키링",
+          "status": "예약완료",
+          "code": "261128015928642"
+        },
+        {
+          "no": "4차",
+          "item": "케이스",
+          "status": "예약완료",
+          "code": "261128020214683"
+        }
+      ]
+    },
+    "calendar": {
+      "title": "노션 업무 캘린더",
+      "subtitle": "등록된 상품 일정이에요",
+      "items": [
+        {
+          "date": "11/27",
+          "title": "Nap Loaf Cushion & 원숭이 노트북 가방"
+        },
+        {
+          "date": "11/28~29",
+          "title": "사과 줄감기대"
+        },
+        {
+          "date": "12/01",
+          "title": "크루와상 가방 오픈"
+        },
+        {
+          "date": "12/01~05",
+          "title": "고양이 아령 · 돼지 키링"
+        },
+        {
+          "date": "12/08 18:00",
+          "title": "소상공인24 해외 판로지원사업 2차 마감"
+        },
+        {
+          "date": "12/10~15",
+          "title": "원숭이 슬리퍼"
+        }
+      ]
+    }
+  },
+  "meeting": {
+    "intro": "수박과 봉봉과 고양이가 같이 쓰는 자리예요. 여기 적힌 약속만 지키면 누가 먼저 고쳐도 서로 안 부딪혀요",
+    "guide": [
+      {
+        "emoji": "🗂️",
+        "title": "같이 쓰는 서류",
+        "items": [
+          "깃허브 저장소 nuage103018-collab/susim-office",
+          "비서실 페이지 https://nuage103018-collab.github.io/susim-office/",
+          "노션 수심 업무 매뉴얼 정리"
+        ]
+      },
+      {
+        "emoji": "✍️",
+        "title": "업데이트 방법",
+        "items": [
+          "data.json만 고치면 화면이 그대로 바뀌어요",
+          "저장하고 1분쯤 지나 새로고침하면 반영돼요",
+          "커밋 메시지는 [수박] 또는 [봉봉]으로 시작해요"
+        ]
+      },
+      {
+        "emoji": "🔒",
+        "title": "꼭 지킬 것",
+        "items": [
+          "손님 이름과 연락처와 주소는 올리지 않아요",
+          "문구에는 쉼표를 쓰지 않아요",
+          "긴 문장은 두 문장으로 나눠요"
+        ]
+      }
+    ],
+    "agenda": [
+      {
+        "title": "이번 주에 같이 볼 것",
+        "items": [
+          "12/01 크루와상 가방 오픈 준비 상황 확인",
+          "12/08 소상공인24 2차 마감 서류 점검",
+          "이번 주 택배 예약 건수와 후불 금액 정리"
+        ]
+      },
+      {
+        "title": "다음에 정할 것",
+        "items": [
+          "아임웹 일본몰 오픈 순서 정하기",
+          "블로그 후기 체크 범위 넓히기"
+        ]
+      }
+    ]
+  },
+  "team": [
+    {
+      "name": "수박",
+      "emoji": "🐰",
+      "handle": "@susim2",
+      "role": "수심 스토어 · 위사 HTML · 로지아이 · 노션 · 깃허브 담당",
+      "status": "가동 중",
+      "tone": "on",
+      "place": "지휘실",
+      "note": "오늘은 택배 4건 예약을 마치고 노션 일정을 정리했어요"
+    },
+    {
+      "name": "봉봉",
+      "emoji": "🐹",
+      "handle": "@chosujin27",
+      "role": "기존 계정 · 개인 업무 및 수심 연동 파트너",
+      "status": "연결됨",
+      "tone": "link",
+      "place": "작업실 · 대회의실",
+      "note": "이 비서실의 data.json을 같이 고칠 수 있어요"
+    },
+    {
+      "name": "고양이",
+      "emoji": "🐱",
+      "handle": "라운지 지킴이",
+      "role": "라운지에서 쉬면서 분위기를 지켜요",
+      "status": "쉬는 중",
+      "tone": "rest",
+      "place": "라운지",
+      "note": "가끔 대회의실에도 얼굴을 내밀어요"
+    }
+  ],
+  "memo": [
+    {
+      "emoji": "🛍️",
+      "title": "판매 채널",
+      "items": [
+        "스마트스토어 susim0829",
+        "위사 자사몰",
+        "아임웹 일본몰 준비 중"
+      ]
+    },
+    {
+      "emoji": "💬",
+      "title": "SNS",
+      "items": [
+        "@susim_things"
+      ]
+    },
+    {
+      "emoji": "✏️",
+      "title": "문구 규칙",
+      "items": [
+        "쉼표는 쓰지 않아요",
+        "긴 문장은 두 문장으로 나눠요",
+        "중간 구분은 가운데 점으로 해요"
+      ]
+    },
+    {
+      "emoji": "🧾",
+      "title": "위사 HTML 규격",
+      "items": [
+        "max-width 760px",
+        "인라인 CSS로 작성",
+        "배경 #fffdf9 와 #f8f3ec"
+      ]
+    }
+  ],
+  "footer": "수박과 봉봉과 고양이가 함께 만든 수심 비서실이에요"
+}</script>
+<script>
+(function(){
+  var esc = function(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  };
+  var TONE_COLORS = {
+    command:'#cf8a70',
+    work:'#d6a95f',
+    meeting:'#8fbf98',
+    lounge:'#b9a9c9'
+  };
+  var fallback = {};
+  try { fallback = JSON.parse(document.getElementById('fallback-data').textContent); } catch(e){}
+  var DATA = fallback;
+  var selectedZone = (DATA.zones && DATA.zones[0] && DATA.zones[0].id) || 'command';
+
+  function fmtDate(iso){
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso || '');
+      var days = ['일','월','화','수','목','금','토'];
+      var hh = String(d.getHours()).padStart(2,'0');
+      var mm = String(d.getMinutes()).padStart(2,'0');
+      return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ') ' + hh + ':' + mm;
+    } catch(e){ return String(iso || ''); }
+  }
+
+  function renderHeader(){
+    document.getElementById('appTitle').textContent = DATA.title || '수심 비서실';
+    document.getElementById('appSubtitle').textContent = DATA.subtitle || '';
+    document.getElementById('statusLabel').textContent = DATA.statusLabel || '비서 가동 중';
+    document.getElementById('updatedAt').textContent = fmtDate(DATA.updatedAt);
+  }
+
+  function renderMap(){
+    var badges = document.getElementById('badges');
+    var legend = document.getElementById('legend');
+    badges.innerHTML = '';
+    legend.innerHTML = '';
+    (DATA.zones || []).forEach(function(z){
+      var color = TONE_COLORS[z.id] || '#cf8a70';
+      var b = document.createElement('button');
+      b.className = 'badge' + (z.id === selectedZone ? ' on' : '');
+      b.style.left = z.x + '%';
+      b.style.top = z.y + '%';
+      b.setAttribute('data-zone', z.id);
+      b.innerHTML = '<i class="bd" style="background:' + color + '"></i>' + esc(z.name);
+      b.addEventListener('click', function(){ selectZone(z.id); });
+      badges.appendChild(b);
+
+      var lg = document.createElement('i');
+      lg.innerHTML = '<b style="background:' + color + '"></b>' + esc(z.name);
+      legend.appendChild(lg);
+    });
+    renderZoneDetail();
+  }
+
+  function renderZoneDetail(){
+    var z = (DATA.zones || []).filter(function(x){ return x.id === selectedZone; })[0] || (DATA.zones || [])[0];
+    if (!z) return;
+    var box = document.getElementById('zoneDetail');
+    var points = (z.points || []).map(function(p){ return '<span class="chip">' + esc(p) + '</span>'; }).join('');
+    box.innerHTML =
+      '<div class="zone-top">' +
+        '<div class="zone-emoji">' + esc(z.emoji || '🏠') + '</div>' +
+        '<div class="grow">' +
+          '<h3>' + esc(z.name) + '</h3>' +
+          '<p class="sub">' + esc(z.who || z.owner || '') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<p class="d" style="margin-top:12px">' + esc(z.desc || '') + '</p>' +
+      '<div class="chips">' + points + '</div>';
+  }
+
+  function selectZone(id){
+    selectedZone = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.badge'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-zone') === id);
+    });
+    renderZoneDetail();
+  }
+
+  function renderWork(){
+    var w = DATA.work || {};
+    var html = '';
+
+    if (w.routines && w.routines.length){
+      html += '<div class="card"><div class="row"><h3>정기 루틴</h3><span class="tag on">자동으로 돌아가요</span></div>';
+      w.routines.forEach(function(r){
+        html += '<div class="item" style="margin-top:14px">' +
+          '<div class="num" style="font-size:18px">' + esc(r.emoji || '•') + '</div>' +
+          '<div class="grow">' +
+            '<div class="t">' + esc(r.title) + '</div>' +
+            '<div class="d">' + esc(r.when) + '</div>' +
+            (r.next ? '<span class="code">' + esc(r.next) + '</span>' : '') +
+            (r.desc ? '<div class="d" style="margin-top:6px">' + esc(r.desc) + '</div>' : '') +
+          '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (w.deliveries){
+      var d = w.deliveries;
+      html += '<div class="card">' +
+        '<div class="row"><h3>' + esc(d.title || '오늘의 택배') + '</h3><span class="tag">' + esc(d.subtitle || '') + '</span></div>' +
+        '<p class="sub" style="margin-bottom:14px">' + esc(d.note || '') + '</p>';
+      (d.items || []).forEach(function(it){
+        html += '<div class="item">' +
+          '<div class="num">' + esc(it.no) + '</div>' +
+          '<div class="grow">' +
+            '<div class="t">' + esc(it.item) + '</div>' +
+            '<span class="code">' + esc(it.code) + '</span>' +
+          '</div>' +
+          '<span class="tag">' + esc(it.status) + '</span>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (w.calendar){
+      var c = w.calendar;
+      html += '<div class="card"><div class="row"><h3>' + esc(c.title || '업무 캘린더') + '</h3><span class="tag wait">' + esc(c.subtitle || '') + '</span></div>';
+      (c.items || []).forEach(function(it){
+        html += '<div class="item" style="margin-top:12px">' +
+          '<div class="date">' + esc(it.date) + '</div>' +
+          '<div class="grow"><div class="t" style="font-size:13.5px">' + esc(it.title) + '</div></div>' +
+        '</div>';
+      });
+      if (DATA.notionRoom){
+        html += '<a class="btn" href="' + esc(DATA.notionRoom.url) + '" target="_blank" rel="noopener">' + esc(DATA.notionRoom.label) + ' 열기</a>';
+      }
+      html += '</div>';
+    }
+
+    document.getElementById('workBody').innerHTML = html;
+  }
+
+  function renderMeeting(){
+    var m = DATA.meeting || {};
+    var html = '';
+    if (m.intro){
+      html += '<div class="card"><p class="d" style="margin:0;font-size:13px;line-height:1.7">' + esc(m.intro) + '</p></div>';
+    }
+    (m.guide || []).forEach(function(g){
+      var lis = (g.items || []).map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('');
+      html += '<div class="card">' +
+        '<div class="zone-top"><div class="zone-emoji">' + esc(g.emoji || '•') + '</div>' +
+        '<div class="grow"><h3>' + esc(g.title) + '</h3></div></div>' +
+        '<ul class="plain">' + lis + '</ul></div>';
+    });
+    (m.agenda || []).forEach(function(a){
+      var lis = (a.items || []).map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('');
+      html += '<div class="card">' +
+        '<div class="row"><h3>' + esc(a.title) + '</h3><span class="tag wait">같이 볼 것</span></div>' +
+        '<ul class="plain check">' + lis + '</ul></div>';
+    });
+    if (DATA.notionRoom){
+      html += '<div class="card" style="text-align:center">' +
+        '<h3>노션 작업방으로 바로 가기</h3>' +
+        '<p class="sub">수박과 봉봉이 같이 쓰는 곳이에요</p>' +
+        '<a class="btn" href="' + esc(DATA.notionRoom.url) + '" target="_blank" rel="noopener">' + esc(DATA.notionRoom.label) + '</a>' +
+        '</div>';
+    }
+    document.getElementById('meetingBody').innerHTML = html;
+  }
+
+  function renderTeam(){
+    var html = '';
+    (DATA.team || []).forEach(function(t){
+      var tone = t.tone === 'on' ? 'on' : (t.tone === 'rest' ? 'rest' : 'wait');
+      html += '<div class="card team-card">' +
+        '<div class="avatar">' + esc(t.emoji || '🙂') + '</div>' +
+        '<div class="grow">' +
+          '<div class="t">' + esc(t.name) + '<span class="tag ' + tone + '">' + esc(t.status) + '</span></div>' +
+          '<div class="handle">' + esc(t.handle) + ' · ' + esc(t.place || '') + '</div>' +
+          '<div class="d" style="margin-top:8px">' + esc(t.role) + '</div>' +
+          (t.note ? '<div class="d" style="margin-top:4px">' + esc(t.note) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    });
+    document.getElementById('teamBody').innerHTML = html;
+  }
+
+  function renderMemo(){
+    var html = '';
+    (DATA.memo || []).forEach(function(m){
+      var lis = (m.items || []).map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('');
+      html += '<div class="card">' +
+        '<div class="zone-top"><div class="zone-emoji">' + esc(m.emoji || '•') + '</div>' +
+        '<div class="grow"><h3>' + esc(m.title) + '</h3></div></div>' +
+        '<ul class="plain">' + lis + '</ul></div>';
+    });
+    document.getElementById('memoBody').innerHTML = html;
+  }
+
+  function renderFooter(){
+    var f = document.getElementById('footerNote');
+    var repo = DATA.repo ? ' · <a href="' + esc(DATA.repo) + '" target="_blank" rel="noopener">깃허브에서 고치기</a>' : '';
+    f.innerHTML = esc(DATA.footer || '') + '<br>마지막 업데이트 ' + esc(fmtDate(DATA.updatedAt)) + repo;
+  }
+
+  function renderAll(){
+    renderHeader();
+    renderMap();
+    renderWork();
+    renderMeeting();
+    renderTeam();
+    renderMemo();
+    renderFooter();
+  }
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+
+  function activate(tab){
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(p){
+      p.classList.toggle('active', p.id === 'panel-' + tab);
+    });
+  }
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    var tab = b.getAttribute('data-tab');
+    activate(tab);
+    if (history.replaceState) history.replaceState(null, '', '#' + tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', function(){
+    load(true);
+  });
+
+  function load(manual){
+    var url = 'data.json?t=' + Date.now();
+    return fetch(url, { cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(json){
+        if (json && typeof json === 'object') DATA = json;
+        selectedZone = (DATA.zones && DATA.zones[0] && DATA.zones[0].id) || selectedZone;
+        renderAll();
+        if (manual) showToast('최신 내용으로 새로고침했어요');
+      })
+      .catch(function(){
+        if (!DATA.zones) DATA = fallback;
+        renderAll();
+        if (manual) showToast('새 파일을 못 받아서 저장된 사본을 보여 드려요');
+      });
+  }
+
+  var startTab = (location.hash || '').replace('#','');
+  if (['map','work','meeting','team','memo'].indexOf(startTab) > -1) activate(startTab);
+  renderAll();
+  load(false);
+})();
+</script>
+</body>
+</html>
