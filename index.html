@@ -333,6 +333,82 @@
     opacity:0;pointer-events:none;transition:all .25s ease;z-index:60
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* 비서실 지시 채팅창 */
+  .chat-card{padding:16px 15px 14px}
+  .chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .chat-head h3{font-size:15.5px}
+  .conn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    background:var(--beige);border:1px solid var(--line);border-radius:999px;
+    padding:5px 10px;font-size:11px;font-weight:700;color:var(--ink-soft);white-space:nowrap
+  }
+  .conn i{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:#bac9da}
+  .conn.on i{background:#39a56c;box-shadow:0 0 0 3px rgba(57,165,108,.16)}
+  .conn.wait i{background:#e2a54b;box-shadow:0 0 0 3px rgba(226,165,75,.16);animation:pulse 2.2s infinite}
+  .chat-feed{
+    margin-top:12px;display:flex;flex-direction:column;gap:10px;
+    max-height:340px;min-height:76px;overflow-y:auto;padding:2px 2px 4px;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain
+  }
+  .chat-empty{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.8;padding:22px 8px;align-self:center}
+  .msg{max-width:88%;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .msg.mine{align-self:flex-end;align-items:flex-end}
+  .msg-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+  .bubble{
+    background:var(--beige);border:1px solid var(--line);border-radius:16px;border-top-left-radius:6px;
+    padding:10px 13px;font-size:13.5px;line-height:1.55;color:var(--ink);word-break:break-word
+  }
+  .msg.mine .bubble{
+    background:linear-gradient(145deg,#6ba3e8,#4a7fd4);border-color:#5b96e0;color:#fff;
+    border-radius:16px;border-top-right-radius:6px;box-shadow:0 6px 14px rgba(74,127,212,.22)
+  }
+  .mention-tag{font-weight:800}
+  .msg.mine .mention-tag{color:#fff;text-decoration:underline;text-underline-offset:2px}
+  .msg-bottom{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+  .msg.mine .msg-bottom{justify-content:flex-end}
+  .tgt{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid #dbe4ee;background:#eef2f7;color:#4a5a70}
+  .tgt[data-t="수박"]{background:#e8f1fd;border-color:#cfe0f6;color:#2f66b8}
+  .tgt[data-t="봉봉"]{background:#e6f7f4;border-color:#c6ebe5;color:#2f7f78}
+  .st{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#eef5fd;color:#40679a}
+  .st.doing{background:#fdf4e6;color:#95631f}
+  .st.done{background:#e9f7ef;color:#2c7a52}
+  .st.hold{background:#f1f3f7;color:#6d829c}
+  .chat-quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .qchip{
+    border:1px solid #cfe0f6;background:#f2f8ff;color:#2f66b8;
+    font:inherit;font-size:12px;font-weight:800;border-radius:999px;
+    padding:7px 13px;cursor:pointer;transition:transform .16s ease,background .18s ease
+  }
+  .qchip:active{transform:scale(.95);background:#e6f1ff}
+  .chat-form{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:10px}
+  #chatInput{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--beige);
+    border-radius:18px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);
+    outline:none;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease
+  }
+  #chatInput::placeholder{color:#9fb1c6;font-size:13.5px}
+  #chatInput:focus{border-color:#a9c9ee;background:#fff;box-shadow:0 0 0 3px rgba(74,127,212,.12)}
+  .send{
+    flex:0 0 auto;border:0;background:linear-gradient(145deg,#6ba3e8,#4a7fd4);color:#fff;
+    font:inherit;font-size:13.5px;font-weight:800;border-radius:18px;padding:12px 17px;
+    cursor:pointer;box-shadow:0 8px 16px rgba(74,127,212,.26);transition:transform .16s ease
+  }
+  .send:active{transform:scale(.97)}
+  .mention-pop{
+    display:none;position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:40;
+    background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:0 14px 34px rgba(30,58,95,.18)
+  }
+  .mention-pop.on{display:block;animation:fade .16s ease}
+  .mention-pop button{
+    display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;
+    padding:11px 14px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)
+  }
+  .mention-pop button + button{border-top:1px solid var(--line)}
+  .mention-pop button.sel{background:#f2f8ff}
+  .mention-pop .mk{font-size:13.5px;font-weight:800;color:#2f66b8}
+  .mention-pop .md{font-size:11.5px;color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -385,6 +461,29 @@
         <span>뉴욕 소호 스트리트 스튜디오</span>
       </div>
     </div>
+
+    <!-- 비서실 지시 채팅창 -->
+    <div class="card chat-card" id="chatCard">
+      <div class="chat-head">
+        <h3>💬 비서실 지시 채팅창</h3>
+        <span class="conn wait" id="connPill"><i></i><span id="connText">🟠 연결 중</span></span>
+      </div>
+      <p class="sub">@이름을 붙이면 그 비서에게만 전달돼요</p>
+      <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
+      <div class="chat-quick" id="chatQuick">
+        <button type="button" class="qchip" data-mention="수박">@수박</button>
+        <button type="button" class="qchip" data-mention="봉봉">@봉봉</button>
+        <button type="button" class="qchip" data-mention="전체">@전체</button>
+      </div>
+      <form class="chat-form" id="chatForm" autocomplete="off">
+        <div class="mention-pop" id="mentionPop" role="listbox" aria-label="보낼 사람 고르기"></div>
+        <input id="chatInput" type="text" maxlength="300" enterkeyhint="send"
+               placeholder="@수박 등 보낼 사람을 붙여 지시를 적어 주세요"
+               aria-label="비서에게 보낼 지시">
+        <button type="submit" class="send">보내기</button>
+      </form>
+    </div>
+
     <div class="card zone-detail" id="zoneDetail"></div>
   </section>
 
@@ -1216,6 +1315,345 @@
   WALKERS.forEach(placeWalker);
   syncWalk();
   load(false);
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-database-compat.js"></script>
+<script>
+/* 비서실 지시 채팅창 · Firebase Realtime Database 실시간 연결 */
+(function(){
+  window.__susimErrors = [];
+  window.addEventListener('error', function(e){
+    try { window.__susimErrors.push(String((e && e.message) || e)); } catch(err){}
+  });
+
+  var CFG = {
+    apiKey: 'AIzaSyDWwO0dWbLK8tUDOCokMIK1lcOJqEWuXwU',
+    authDomain: 'susim-office.firebaseapp.com',
+    databaseURL: 'https://susim-office-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'susim-office',
+    storageBucket: 'susim-office.firebasestorage.app',
+    messagingSenderId: '497884629379',
+    appId: '1:497884629379:web:2571048922c4cf84ce4eb6'
+  };
+  var MENTIONS = [
+    { key: '수박', desc: '단기이슈 · 제작' },
+    { key: '봉봉', desc: '메인 루틴 · CS' },
+    { key: '전체', desc: '모두에게' }
+  ];
+  var LS_KEY = 'susim-chat-local';
+
+  var feedEl = document.getElementById('chatFeed');
+  var formEl = document.getElementById('chatForm');
+  var inputEl = document.getElementById('chatInput');
+  var popEl = document.getElementById('mentionPop');
+  var quickEl = document.getElementById('chatQuick');
+  var connPill = document.getElementById('connPill');
+  var connText = document.getElementById('connText');
+  if (!feedEl || !formEl || !inputEl || !popEl) return;
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2100);
+  }
+
+  function fmtTime(ts){
+    var n = Number(ts) || 0;
+    if (!n) return '';
+    var d = new Date(n);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var same = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return same ? hm : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm;
+  }
+  function targetOf(text){
+    var m = /@\s?(수박|봉봉|전체)/.exec(text || '');
+    return m ? m[1] : '전체';
+  }
+  function statusCls(st){
+    if (st === '완료') return 'st done';
+    if (st === '처리 중') return 'st doing';
+    if (st === '대기 중') return 'st';
+    return 'st hold';
+  }
+  function bodyHtml(text){
+    return esc(text).replace(/@(수박|봉봉|전체)/g, '<span class="mention-tag">@$1</span>');
+  }
+
+  /* 보관함 */
+  var SERVER = [];
+  var LOCAL = (function(){
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch(e){ return []; }
+  })();
+  function saveLocal(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(LOCAL.slice(-60))); } catch(e){}
+  }
+
+  var connState = 'wait';
+  function setConn(state){
+    connState = state;
+    connPill.className = 'conn' + (state === 'live' ? ' on' : (state === 'wait' ? ' wait' : ''));
+    connText.textContent = state === 'live' ? '🟢 실시간 DB 연결됨' : (state === 'wait' ? '🟠 연결 중' : '⚪ 임시 저장 모드');
+  }
+
+  function merged(){
+    var seen = {};
+    var out = [];
+    SERVER.concat(LOCAL).forEach(function(m){
+      var k = m.id || ('l' + m.createdAt + '|' + m.text);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(m);
+    });
+    return out.sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); });
+  }
+
+  function render(){
+    var list = merged();
+    if (!list.length){
+      feedEl.innerHTML = '<div class="chat-empty">아직 지시가 없어요.<br>@수박 이나 @봉봉 을 붙여 하나 보내 보세요</div>';
+      return;
+    }
+    var nearBottom = feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight < 70;
+    feedEl.innerHTML = list.map(function(m){
+      var mine = (m.sender || '수심') === '수심';
+      var st = (m.status === '완료' || m.status === '처리 중') ? m.status : (m.pending ? '전송 대기' : '대기 중');
+      var cls = m.pending ? 'st hold' : statusCls(st);
+      return '<div class="msg' + (mine ? ' mine' : '') + '">' +
+        '<div class="msg-top"><span class="who">' + esc(m.sender || '수심') + '</span></div>' +
+        '<div class="bubble">' + bodyHtml(m.text || '') + '</div>' +
+        '<div class="msg-bottom">' +
+          '<span class="tgt" data-t="' + esc(m.target || '전체') + '">@' + esc(m.target || '전체') + '</span>' +
+          '<span>' + esc(fmtTime(m.createdAt)) + '</span>' +
+          '<span class="' + cls + '">' + esc(st) + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    if (nearBottom) feedEl.scrollTop = feedEl.scrollHeight;
+  }
+
+  /* Firebase */
+  var db = null;
+  try {
+    if (window.firebase && firebase.initializeApp && firebase.database){
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CFG);
+      db = firebase.database();
+    }
+  } catch(e){
+    window.__susimErrors.push('init: ' + ((e && e.message) || e));
+    db = null;
+  }
+
+  function flushLocal(){
+    if (!db || !LOCAL.length || !firebase.database.ServerValue) return;
+    var pending = LOCAL.slice();
+    LOCAL = [];
+    saveLocal();
+    pending.forEach(function(m){
+      db.ref('messages').push({
+        target: m.target || targetOf(m.text),
+        text: m.text || '',
+        sender: '수심',
+        status: '대기 중',
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+    });
+  }
+
+  if (db){
+    db.ref('.info/connected').on('value', function(snap){
+      if (snap.val() === true){
+        setConn('live');
+        flushLocal();
+        try {
+          var stRef = db.ref('status/web');
+          stRef.onDisconnect().set({ online: false, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+          stRef.set({ who: '수심', device: '아이패드', online: true, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+        } catch(e){}
+      } else {
+        setConn('wait');
+      }
+    }, function(){
+      setConn('off');
+    });
+
+    db.ref('messages').limitToLast(80).on('value', function(snap){
+      var arr = [];
+      snap.forEach(function(child){
+        var v = child.val() || {};
+        arr.push({
+          id: child.key,
+          target: v.target || targetOf(v.text),
+          text: v.text || '',
+          sender: v.sender || '수심',
+          status: v.status || '대기 중',
+          createdAt: v.createdAt || 0
+        });
+      });
+      SERVER = arr;
+      if (connState !== 'live') setConn('live');
+      render();
+    }, function(){
+      setConn('off');
+      render();
+    });
+  } else {
+    setConn('off');
+  }
+
+  function keepLocal(msg){
+    msg.pending = true;
+    LOCAL.push(msg);
+    saveLocal();
+    render();
+    toast('지금은 이 기기에 먼저 저장했어요');
+  }
+
+  function send(){
+    var text = (inputEl.value || '').trim();
+    if (!text){
+      toast('보낼 지시를 먼저 적어 주세요');
+      inputEl.focus();
+      return;
+    }
+    var msg = {
+      target: targetOf(text),
+      text: text,
+      sender: '수심',
+      status: '대기 중',
+      createdAt: Date.now()
+    };
+    inputEl.value = '';
+    closePop();
+    if (db){
+      db.ref('messages').push({
+        target: msg.target,
+        text: msg.text,
+        sender: '수심',
+        status: '대기 중',
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      }).catch(function(){
+        keepLocal(msg);
+      });
+    } else {
+      keepLocal(msg);
+    }
+    setTimeout(function(){ feedEl.scrollTop = feedEl.scrollHeight; }, 60);
+  }
+
+  /* @ 자동완성 */
+  var popOpen = false;
+  var popSel = 0;
+  var popItems = [];
+  var tokenStart = -1;
+
+  function optionsFor(prefix){
+    return MENTIONS.filter(function(m){ return !prefix || m.key.indexOf(prefix) === 0; });
+  }
+  function openPop(items){
+    popItems = items;
+    popSel = 0;
+    popEl.innerHTML = items.map(function(m, i){
+      return '<button type="button" data-i="' + i + '"' + (i === 0 ? ' class="sel"' : '') + '>' +
+        '<span class="mk">@' + esc(m.key) + '</span>' +
+        '<span class="md">(' + esc(m.desc) + ')</span>' +
+      '</button>';
+    }).join('');
+    popEl.classList.add('on');
+    popOpen = true;
+  }
+  function closePop(){
+    popEl.classList.remove('on');
+    popOpen = false;
+    popItems = [];
+    tokenStart = -1;
+  }
+  function caretPos(){
+    var focused = document.activeElement === inputEl;
+    if (focused && inputEl.selectionStart != null) return inputEl.selectionStart;
+    return (inputEl.value || '').length;
+  }
+  function updatePop(){
+    var pos = caretPos();
+    var before = (inputEl.value || '').slice(0, pos);
+    var m = /(^|[\s])@([^\s@]{0,8})$/.exec(before);
+    if (!m){ closePop(); return; }
+    var items = optionsFor(m[2]);
+    if (!items.length){ closePop(); return; }
+    tokenStart = pos - m[2].length - 1;
+    openPop(items);
+  }
+  function insert(key){
+    var v = inputEl.value || '';
+    var pos = caretPos();
+    var start = tokenStart >= 0 ? tokenStart : pos;
+    if (start > pos) start = pos;
+    var before = v.slice(0, start);
+    var after = v.slice(pos);
+    var add = '@' + key + ' ';
+    inputEl.value = before + add + after;
+    var caret = before.length + add.length;
+    inputEl.focus();
+    try { inputEl.setSelectionRange(caret, caret); } catch(e){}
+    closePop();
+  }
+
+  inputEl.addEventListener('input', updatePop);
+  inputEl.addEventListener('click', updatePop);
+  inputEl.addEventListener('keydown', function(e){
+    if (popOpen){
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        e.preventDefault();
+        popSel = (popSel + (e.key === 'ArrowDown' ? 1 : popItems.length - 1)) % popItems.length;
+        Array.prototype.forEach.call(popEl.children, function(b, i){
+          b.classList.toggle('sel', i === popSel);
+        });
+        return;
+      }
+      if (e.key === 'Enter'){
+        e.preventDefault();
+        if (popItems[popSel]) insert(popItems[popSel].key);
+        return;
+      }
+      if (e.key === 'Escape'){ closePop(); return; }
+    }
+  });
+  popEl.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  popEl.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    var it = popItems[Number(b.getAttribute('data-i'))];
+    if (it) insert(it.key);
+  });
+  quickEl.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    insert(b.getAttribute('data-mention'));
+  });
+  formEl.addEventListener('submit', function(e){
+    e.preventDefault();
+    send();
+  });
+
+  render();
+  setConn(db ? 'wait' : 'off');
+  window.__susimChat = { mode: function(){ return connState; },
+                          db: function(){ return !!db; },
+                          local: function(){ return LOCAL.length; },
+                          server: function(){ return SERVER.length; } };
 })();
 </script>
 </body>
