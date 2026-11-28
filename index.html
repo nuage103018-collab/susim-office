@@ -67,7 +67,19 @@
     display:grid;place-items:center;transition:transform .18s ease
   }
   .refresh:active{transform:rotate(90deg) scale(.94)}
-
+  .tool-link{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--line);background:var(--cream);color:var(--terra-deep);
+    border-radius:14px;padding:11px 14px;font-size:12.5px;font-weight:800;
+    text-decoration:none;box-shadow:var(--shadow-soft);white-space:nowrap;letter-spacing:-.3px;
+    transition:transform .16s ease, box-shadow .16s ease
+  }
+  .tool-link:hover{box-shadow:0 8px 18px rgba(74,127,212,.18)}
+  .tool-link:active{transform:scale(.96)}
+  @media (max-width:470px){
+    .tool-link{padding:11px 12px;font-size:15px}
+    .tool-link .tl-text{display:none}
+  }
   .pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
   .pill{
     display:inline-flex;align-items:center;gap:8px;background:var(--cream);
@@ -419,6 +431,7 @@
       <h1 id="appTitle">수심 비서실</h1>
       <p id="appSubtitle">수심 님 전용 합동 비서실</p>
     </div>
+    <a class="tool-link" href="matcher.html" aria-label="배송 매칭 도구"><span>📦</span><span class="tl-text">배송 매칭 도구</span></a>
     <button class="refresh" id="refreshBtn" aria-label="새로고침">⟳</button>
   </header>
 
