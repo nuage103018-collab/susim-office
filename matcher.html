@@ -127,7 +127,7 @@
     width:100%;min-height:178px;padding:13px 14px;border-radius:16px;
     border:1.5px dashed #c9dbef;background:#fbfdff;color:var(--ink);
     font-family:ui-monospace,Menlo,Consolas,"Apple SD Gothic Neo",monospace;
-    font-size:12px;line-height:1.55;resize:vertical;outline:none;
+    font-size:11.5px;line-height:1.6;resize:vertical;outline:none;white-space:pre;overflow:auto;
     transition:border-color .18s ease, background .18s ease
   }
   .drop textarea:focus{border-color:#8fb9e8;background:#fff}
@@ -324,7 +324,7 @@
       </div>
       <p class="sub">엑셀에서 표를 복사해 붙여넣거나 파일을 올려 주세요</p>
       <div class="drop" data-side="wisa">
-        <textarea id="wisaText" spellcheck="false" placeholder="주문번호	상품명	옵션	수량&#10;S1041	원숭이 노트북 가방	그레이	2&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
+        <textarea id="wisaText" spellcheck="false" wrap="off" placeholder="주문번호	상품명	옵션	수량&#10;S1041	원숭이 노트북 가방	그레이	2&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
         <div class="file-row">
           <label class="file-btn">📄 파일 올리기 (CSV · XLSX)<input type="file" id="wisaFile" accept=".csv,.xlsx,.xls,text/csv" data-side="wisa"></label>
         </div>
@@ -343,7 +343,7 @@
       </div>
       <p class="sub">타오바오 주문서나 노빠꾸 신청내역을 붙여넣거나 파일로 올려 주세요</p>
       <div class="drop" data-side="src">
-        <textarea id="srcText" spellcheck="false" placeholder="주문번호	상품명	옵션	수량	운송장&#10;TB88201	小猴子笔记本包 灰色	灰色	2	302145678901&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
+        <textarea id="srcText" spellcheck="false" wrap="off" placeholder="주문번호	상품명	옵션	수량	운송장&#10;TB88201	小猴子笔记本包 灰色	灰色	2	302145678901&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
         <div class="file-row">
           <label class="file-btn">📄 파일 올리기 (CSV · XLSX)<input type="file" id="srcFile" accept=".csv,.xlsx,.xls,text/csv" data-side="src"></label>
         </div>
