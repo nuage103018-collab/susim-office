@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fbff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="수심 배송 매칭">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="위사 자사몰 주문과 타오바오 배대지 내역을 브라우저 안에서만 대조하는 도구">
+<title>배송 매칭 도구 · 수심 비서실</title>
+<link rel="apple-touch-icon" href="office-map.png?v=3">
+<link rel="icon" href="office-map.png?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --cream:#ffffff;
+    --beige:#f4f8fc;
+    --ink:#1e3a5f;
+    --ink-soft:#3f5a7d;
+    --muted:#8aa0bb;
+    --terra:#4a7fd4;
+    --terra-deep:#2f66b8;
+    --terra-soft:#dbeafe;
+    --line:#dbe5f1;
+    --card:#ffffff;
+    --shadow:0 10px 28px rgba(40,80,140,.10);
+    --shadow-soft:0 4px 14px rgba(40,80,140,.08);
+    --radius:26px;
+    --ok:#2f8f60;
+    --ok-soft:#e6f6ee;
+    --warn:#b8791c;
+    --warn-soft:#fdf3e2;
+    --bad:#c14d4d;
+    --bad-soft:#fdecec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 460px at 8% -10%, #eaf4ff 0%, rgba(234,244,255,0) 70%),
+      radial-gradient(900px 420px at 100% 0%, #eefaf6 0%, rgba(238,250,246,0) 65%),
+      linear-gradient(180deg,#f8fbff 0%,#eaf1fa 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 64px}
+
+  /* header */
+  header{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:58px;height:58px;flex:0 0 58px;border-radius:19px;
+    background:linear-gradient(145deg,#7fb2e6,#4a7fd4);
+    display:grid;place-items:center;font-size:26px;
+    box-shadow:0 8px 18px rgba(74,127,212,.28);
+  }
+  .htext{flex:1;min-width:0}
+  .htext h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .htext p{margin:4px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .back{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--line);background:var(--cream);color:var(--terra-deep);
+    border-radius:14px;padding:11px 14px;font-size:12.5px;font-weight:800;
+    text-decoration:none;box-shadow:var(--shadow-soft);white-space:nowrap;letter-spacing:-.3px;
+    transition:transform .16s ease
+  }
+  .back:active{transform:scale(.96)}
+
+  /* local banner */
+  .banner{
+    margin-top:18px;display:flex;align-items:center;gap:12px;
+    background:linear-gradient(120deg,#eef7ff,#e8fbf4);
+    border:1px solid #cfe4f9;border-radius:20px;padding:14px 16px;
+    box-shadow:var(--shadow-soft)
+  }
+  .banner .lk{font-size:20px;flex:0 0 auto}
+  .banner p{margin:0;font-size:13px;font-weight:700;color:var(--terra-deep);line-height:1.45}
+  .banner .tag{
+    margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;color:#2f8f60;
+    background:#ffffff;border:1px solid #c9ebda;border-radius:999px;padding:5px 10px;white-space:nowrap
+  }
+
+  /* action bar */
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:800;
+    border-radius:15px;padding:12px 16px;cursor:pointer;letter-spacing:-.3px;
+    border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);
+    box-shadow:var(--shadow-soft);transition:transform .16s ease, box-shadow .16s ease
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:linear-gradient(145deg,#6ba3e8,#4a7fd4);color:#fff;border-color:transparent;
+    box-shadow:0 10px 20px rgba(74,127,212,.3)
+  }
+  .btn.ghost{background:#fbfdff}
+  .btn[disabled]{opacity:.45;cursor:default}
+
+  /* two panels */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:900px){ .grid2{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.85)
+  }
+  .card + .card{margin-top:14px}
+  .card h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+  .card .sub{margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:500}
+  .ic-head{display:flex;align-items:center;gap:9px;justify-content:space-between}
+  .ic-head .t{display:flex;align-items:center;gap:8px;min-width:0}
+  .chip{
+    flex:0 0 auto;font-size:11px;font-weight:800;color:var(--terra-deep);
+    background:var(--terra-soft);border-radius:999px;padding:4px 9px;letter-spacing:-.2px;white-space:nowrap
+  }
+  .chip.gray{color:var(--ink-soft);background:#eef3fa}
+
+  .drop{margin-top:12px;position:relative}
+  .drop textarea{
+    width:100%;min-height:178px;padding:13px 14px;border-radius:16px;
+    border:1.5px dashed #c9dbef;background:#fbfdff;color:var(--ink);
+    font-family:ui-monospace,Menlo,Consolas,"Apple SD Gothic Neo",monospace;
+    font-size:12px;line-height:1.55;resize:vertical;outline:none;
+    transition:border-color .18s ease, background .18s ease
+  }
+  .drop textarea:focus{border-color:#8fb9e8;background:#fff}
+  .drop.hot textarea{border-color:var(--terra);background:#f2f8ff}
+
+  .file-row{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
+  .file-btn{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
+    color:var(--terra-deep);background:#f2f8ff;border:1px solid #d6e6f8;
+    border-radius:12px;padding:10px 13px;cursor:pointer;letter-spacing:-.3px
+  }
+  .file-btn input{display:none}
+  .mini{
+    font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:transparent;
+    border:0;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px
+  }
+  .loaded{font-size:11.5px;font-weight:700;color:var(--ok);margin-top:8px;min-height:16px}
+
+  /* column mapping */
+  .map-wrap{margin-top:12px;border-top:1px solid #eef3fa;padding-top:12px;display:none}
+  .map-wrap.show{display:block}
+  .map-wrap .cap{font-size:11.5px;font-weight:800;color:var(--ink-soft);margin-bottom:8px}
+  .map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  @media (max-width:420px){ .map-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .map-grid label{display:block;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:-.2px}
+  .map-grid select{
+    width:100%;margin-top:3px;font:inherit;font-size:11.5px;font-weight:700;color:var(--ink);
+    background:#fbfdff;border:1px solid var(--line);border-radius:10px;padding:6px 6px;
+    appearance:none;-webkit-appearance:none
+  }
+
+  /* aliases */
+  .alias-card{margin-top:16px}
+  .alias-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+  .alias-list{margin-top:12px;display:grid;gap:8px}
+  .alias-row{
+    display:grid;grid-template-columns:1fr 26px 1fr 30px;gap:7px;align-items:center
+  }
+  .alias-row input{
+    width:100%;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);
+    background:#fbfdff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;outline:none
+  }
+  .alias-row input:focus{border-color:#8fb9e8;background:#fff}
+  .alias-row .ar{text-align:center;font-size:13px;color:var(--muted)}
+  .alias-row .del{
+    border:0;background:transparent;color:#b9c8da;font-size:15px;cursor:pointer;padding:4px;border-radius:8px
+  }
+  .alias-row .del:hover{color:var(--bad);background:var(--bad-soft)}
+  .alias-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  @media (max-width:520px){
+    .alias-row{grid-template-columns:1fr 1fr 28px;gap:6px}
+    .alias-row .ar{display:none}
+  }
+
+  /* results */
+  #resultSection{margin-top:22px;display:none}
+  #resultSection.show{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ct{
+    background:var(--card);border-radius:20px;padding:14px 15px;box-shadow:var(--shadow-soft);
+    border:1px solid var(--line);text-align:left
+  }
+  .ct b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  .ct span{display:block;margin-top:4px;font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.3px}
+  .ct.ok{border-color:#c9ebda;background:linear-gradient(160deg,#ffffff,#f2fbf6)}
+  .ct.ok b{color:var(--ok)}
+  .ct.qty{border-color:#f3dfbc;background:linear-gradient(160deg,#ffffff,#fefaf2)}
+  .ct.qty b{color:var(--warn)}
+  .ct.miss{border-color:#f4cfcf;background:linear-gradient(160deg,#ffffff,#fdf6f6)}
+  .ct.miss b{color:var(--bad)}
+  @media (max-width:520px){ .ct b{font-size:21px} .ct span{font-size:10.5px} }
+
+  .rtabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+  .rtab{
+    font:inherit;font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:-.3px;
+    background:var(--cream);border:1px solid var(--line);border-radius:999px;
+    padding:9px 13px;cursor:pointer;box-shadow:var(--shadow-soft)
+  }
+  .rtab.active{background:linear-gradient(145deg,#6ba3e8,#4a7fd4);color:#fff;border-color:transparent}
+  .rtab .n{font-variant-numeric:tabular-nums;opacity:.75;margin-left:3px}
+  .rtabs .sp{flex:1}
+  #csvBtn{
+    font:inherit;font-size:12px;font-weight:800;color:var(--terra-deep);
+    background:#f2f8ff;border:1px solid #d6e6f8;border-radius:999px;padding:9px 14px;cursor:pointer
+  }
+  #csvBtn:active{transform:scale(.97)}
+
+  .cards{margin-top:13px;display:grid;gap:11px}
+  .empty{
+    background:var(--cream);border:1px dashed var(--line);border-radius:20px;
+    padding:26px 18px;text-align:center;color:var(--muted);font-size:13px;font-weight:600
+  }
+  .rcard{
+    background:var(--card);border-radius:20px;padding:15px 16px;box-shadow:var(--shadow-soft);
+    border:1px solid var(--line);border-left:5px solid #d7e3f0
+  }
+  .rcard.ok{border-left-color:var(--ok);background:linear-gradient(180deg,#ffffff,#f6fcf9)}
+  .rcard.qty{border-left-color:#dcab54;background:linear-gradient(180deg,#ffffff,#fffbf4)}
+  .rcard.miss{border-left-color:#d97a7a;background:linear-gradient(180deg,#ffffff,#fff8f8)}
+  .rc-head{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+  .badge{
+    font-size:11px;font-weight:800;letter-spacing:-.2px;border-radius:999px;padding:5px 10px
+  }
+  .badge.ok{color:var(--ok);background:var(--ok-soft)}
+  .badge.qty{color:var(--warn);background:var(--warn-soft)}
+  .badge.miss{color:var(--bad);background:var(--bad-soft)}
+  .qtyline{
+    font-size:12px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums
+  }
+  .qtyline .d{color:var(--bad)}
+  .qtyline .e{color:var(--ok)}
+  .names{margin-top:10px;display:grid;gap:5px}
+  .nm{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:700;letter-spacing:-.2px}
+  .nm .tag{
+    flex:0 0 auto;font-size:10px;font-weight:800;border-radius:7px;padding:2px 6px;letter-spacing:-.2px
+  }
+  .nm .tag.w{color:var(--terra-deep);background:var(--terra-soft)}
+  .nm .tag.s{color:#8a5a2b;background:#fbf0e2}
+  .nm.miss-row{color:var(--bad);font-weight:700}
+  .nm .x{color:var(--bad);font-size:12px;font-weight:700}
+  .meta{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
+  .mtag{
+    font-size:11px;font-weight:700;color:var(--ink-soft);background:#f2f7fc;
+    border-radius:8px;padding:3px 8px;letter-spacing:-.2px
+  }
+  .rcard details{margin-top:10px}
+  .rcard details summary{
+    font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer;list-style:none;letter-spacing:-.2px
+  }
+  .rcard details summary::-webkit-details-marker{display:none}
+  .rcard details summary::before{content:"▸ ";font-size:10px}
+  .rcard details[open] summary::before{content:"▾ "}
+  .rows-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+  .rows-table th{
+    text-align:left;color:var(--muted);font-weight:800;padding:5px 6px;border-bottom:1px solid var(--line);
+    white-space:nowrap
+  }
+  .rows-table td{padding:5px 6px;border-bottom:1px solid #f2f6fb;color:var(--ink-soft);font-weight:600;vertical-align:top}
+  .rows-table tr:last-child td{border-bottom:0}
+
+  .help{margin-top:20px;background:var(--cream);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-soft);border:1px solid var(--line)}
+  .help summary{font-size:12.5px;font-weight:800;color:var(--ink-soft);cursor:pointer;list-style:none}
+  .help summary::-webkit-details-marker{display:none}
+  .help summary::before{content:"▸ ";font-size:10px;color:var(--muted)}
+  .help[open] summary::before{content:"▾ "}
+  .help ol{margin:9px 0 0;padding-left:18px;font-size:12px;color:var(--ink-soft);line-height:1.7}
+  .help p{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+
+  footer{margin-top:22px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+
+  /* toast */
+  #toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,18px);
+    background:rgba(30,58,95,.94);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-.2px;
+    padding:12px 18px;border-radius:14px;box-shadow:0 12px 26px rgba(20,40,70,.28);
+    opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;z-index:90;max-width:88vw;text-align:center
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">📦</div>
+    <div class="htext">
+      <h1>배송 매칭 도구</h1>
+      <p>위사 자사몰 주문과 타오바오·노빠꾸 배대지 내역을 한 번에 대조합니다</p>
+    </div>
+    <a class="back" href="index.html">← 비서실</a>
+  </header>
+
+  <div class="banner">
+    <span class="lk">🔒</span>
+    <p>모든 데이터는 대표님 기기 안에서만 계산되며 외부 서버로 전송되지 않습니다</p>
+    <span class="tag">기기 안에서만 처리</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="runBtn">🚀 매칭 실행</button>
+    <button class="btn" id="sampleBtn">✨ 예시 데이터 채우기</button>
+    <button class="btn ghost" id="clearBtn">🧹 입력 비우기</button>
+  </div>
+
+  <div class="grid2">
+    <section class="card" id="wisaCard">
+      <div class="ic-head">
+        <div class="t"><h3>🛍️ 위사(WISA) 자사몰 주문내역</h3></div>
+        <span class="chip" id="wisaCount">0행</span>
+      </div>
+      <p class="sub">엑셀에서 표를 복사해 붙여넣거나 파일을 올려 주세요</p>
+      <div class="drop" data-side="wisa">
+        <textarea id="wisaText" spellcheck="false" placeholder="주문번호	상품명	옵션	수량&#10;S1041	원숭이 노트북 가방	그레이	2&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
+        <div class="file-row">
+          <label class="file-btn">📄 파일 올리기 (CSV · XLSX)<input type="file" id="wisaFile" accept=".csv,.xlsx,.xls,text/csv" data-side="wisa"></label>
+        </div>
+        <p class="loaded" id="wisaLoaded"></p>
+      </div>
+      <div class="map-wrap" id="wisaMapWrap">
+        <p class="cap">열 지정 <span id="wisaHeadInfo"></span></p>
+        <div class="map-grid" id="wisaMap"></div>
+      </div>
+    </section>
+
+    <section class="card" id="srcCard">
+      <div class="ic-head">
+        <div class="t"><h3>🐼 타오바오 · 노빠꾸 배대지 내역</h3></div>
+        <span class="chip" id="srcCount">0행</span>
+      </div>
+      <p class="sub">타오바오 주문서나 노빠꾸 신청내역을 붙여넣거나 파일로 올려 주세요</p>
+      <div class="drop" data-side="src">
+        <textarea id="srcText" spellcheck="false" placeholder="주문번호	상품명	옵션	수량	운송장&#10;TB88201	小猴子笔记本包 灰色	灰色	2	302145678901&#10;&#10;여기에 붙여넣기 (Ctrl+V) 또는 파일 올리기"></textarea>
+        <div class="file-row">
+          <label class="file-btn">📄 파일 올리기 (CSV · XLSX)<input type="file" id="srcFile" accept=".csv,.xlsx,.xls,text/csv" data-side="src"></label>
+        </div>
+        <p class="loaded" id="srcLoaded"></p>
+      </div>
+      <div class="map-wrap" id="srcMapWrap">
+        <p class="cap">열 지정 <span id="srcHeadInfo"></span></p>
+        <div class="map-grid" id="srcMap"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card alias-card">
+    <div class="alias-head">
+      <div>
+        <h3>🔗 한중 상품 이름 짝꿍표</h3>
+        <p class="sub">이름이 달라도 같은 상품으로 묶어 줍니다. 띄어쓰기 또는 / 로 키워드를 나눠도 됩니다. 이 기기 브라우저에만 저장됩니다</p>
+      </div>
+      <span class="chip gray" id="aliasCount">0쌍</span>
+    </div>
+    <div class="alias-list" id="aliasList"></div>
+    <div class="alias-tools">
+      <button class="btn ghost" id="aliasAdd" style="padding:9px 13px;font-size:12px">+ 짝꿍 추가</button>
+      <button class="btn ghost" id="aliasReset" style="padding:9px 13px;font-size:12px">예시 짝꿍표로 되돌리기</button>
+    </div>
+  </section>
+
+  <section id="resultSection">
+    <div class="counters">
+      <div class="ct ok"><b id="ctOk">0</b><span>✅ 정상 매칭</span></div>
+      <div class="ct qty"><b id="ctQty">0</b><span>⚠️ 수량 · 옵션 확인 필요</span></div>
+      <div class="ct miss"><b id="ctMiss">0</b><span>❌ 누락 · 미발주 의심</span></div>
+    </div>
+    <div class="rtabs">
+      <button class="rtab active" data-filter="all">전체<span class="n" id="nAll">0</span></button>
+      <button class="rtab" data-filter="ok">정상<span class="n" id="nOk">0</span></button>
+      <button class="rtab" data-filter="qty">수량 확인<span class="n" id="nQty">0</span></button>
+      <button class="rtab" data-filter="miss">누락<span class="n" id="nMiss">0</span></button>
+      <span class="sp"></span>
+      <button id="csvBtn">⬇️ CSV 다운로드</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <details class="help">
+    <summary>어떻게 맞추는지 보기</summary>
+    <ol>
+      <li>짝꿍표에 적어 둔 한국어 이름과 중국어 이름을 먼저 찾습니다</li>
+      <li>짝꿍표에 없으면 상품 이름 글자가 얼마나 겹치는지로 비슷한 줄을 찾습니다</li>
+      <li>운송장 번호가 같으면 같은 상품으로 묶습니다</li>
+      <li>묶인 상품끼리 위사 주문 수량 합계와 배대지 수량 합계를 비교합니다</li>
+    </ol>
+    <p>같은 상품이 여러 주문으로 나뉘어 있어도 수량을 합쳐서 비교합니다. 파일은 브라우저가 직접 읽고 어디에도 올리지 않습니다.</p>
+  </details>
+
+  <footer>수심 비서실 · 배송 매칭 도구<br>입력한 표와 짝꿍표는 이 기기 브라우저에만 저장됩니다</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer onerror="window.__noXLSX=true"></script>
+<script>
+/* ===================== CORE-START (브라우저와 테스트에서 함께 쓰는 계산 부분) ===================== */
+var FIELDS = [
+  { k:'name',  label:'상품명',  kw:['상품명','상품','품명','제품명','품목','주문상품','상품이름','item','product','name','title','商品','品名','宝贝','标题'] },
+  { k:'qty',   label:'수량',    kw:['수량','개수','주문수량','수량합계','qty','quantity','数量','件数'] },
+  { k:'opt',   label:'옵션',    kw:['옵션','색상','색깔','사이즈','규격','option','color','size','颜色','规格','型号'] },
+  { k:'memo',  label:'메모',    kw:['메모','비고','요청','배송메모','memo','note','remark','备注','留言'] },
+  { k:'track', label:'운송장',  kw:['운송장','송장','운송장번호','송장번호','tracking','运单','快递单'] },
+  { k:'order', label:'주문번호', kw:['주문번호','주문','신청번호','주문아이디','order','orderno','订单','订单号','单号'] }
+];
+
+function norm(s){
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .replace(/\[[^\]]*\]/g,' ')
+    .replace(/\([^)]*\)/g,' ')
+    .replace(/무료배송|사은품|증정|서비스/g,' ')
+    .replace(/[\s\u00a0\u3000]+/g,'')
+    .replace(/["'`~!@#$%^&*_+=|\\:;,.?\/·•\-–—…※]/g,'');
+}
+
+function splitTerms(s){
+  return String(s == null ? '' : s)
+    .split(/[\s\/·,]+/)
+    .map(function(t){ return norm(t); })
+    .filter(function(t){ return t.length > 0; });
+}
+
+function bigrams(s){
+  var out = [];
+  for (var i = 0; i < s.length - 1; i++) out.push(s.slice(i, i + 2));
+  return out;
+}
+
+function dice(a, b){
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  var A = bigrams(a), B = bigrams(b);
+  if (!A.length || !B.length) return 0;
+  var m = Object.create(null);
+  A.forEach(function(g){ m[g] = (m[g] || 0) + 1; });
+  var hit = 0;
+  B.forEach(function(g){
+    if (m[g] > 0) { hit++; m[g] = m[g] - 1; }
+  });
+  return 2 * hit / (A.length + B.length);
+}
+
+function parseQty(v){
+  var s = String(v == null ? '' : v).replace(/[\s,]/g,'');
+  var m = s.match(/\d+(\.\d+)?/);
+  if (!m) return 1;
+  var n = Math.round(parseFloat(m[0]));
+  return n > 0 ? n : 1;
+}
+
+function parseDelimited(text){
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (q) {
+      if (ch === '"') {
+        if (text[i+1] === '"') { cur += '"'; i++; } else { q = false; }
+      } else cur += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ',' || ch === ';') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch === '\r') { /* skip */ }
+      else cur += ch;
+    }
+  }
+  row.push(cur);
+  rows.push(row);
+  return rows.filter(function(r){
+    return r.some(function(c){ return String(c).trim() !== ''; });
+  });
+}
+
+function textToMatrix(text){
+  var t = String(text || '').replace(/\r/g,'');
+  if (!t.trim()) return [];
+  var lines = t.split('\n').filter(function(l){ return l.trim() !== ''; });
+  if (!lines.length) return [];
+  var tabbed = lines.filter(function(l){ return l.indexOf('\t') >= 0; }).length;
+  if (tabbed >= Math.ceil(lines.length * 0.5)) {
+    return lines.map(function(l){ return l.split('\t').map(function(c){ return c.trim(); }); });
+  }
+  return parseDelimited(t).map(function(r){ return r.map(function(c){ return String(c).trim(); }); });
+}
+
+function isNumericCell(c){
+  return /^[0-9][0-9.,\s]*$/.test(String(c == null ? '' : c).trim());
+}
+
+function headerField(cell){
+  var c = String(cell == null ? '' : cell).toLowerCase().replace(/[\s()\[\]_\-]/g,'');
+  if (!c || c.length > 18) return null;
+  for (var i = 0; i < FIELDS.length; i++) {
+    for (var j = 0; j < FIELDS[i].kw.length; j++) {
+      if (c.indexOf(FIELDS[i].kw[j]) >= 0) return FIELDS[i].k;
+    }
+  }
+  return null;
+}
+
+function colLabel(i){
+  if (i < 26) return String.fromCharCode(65 + i);
+  return '열' + (i + 1);
+}
+
+function buildDataset(text){
+  var matrix = textToMatrix(text);
+  var ds = { headers:[], rows:[], map:{ name:-1, qty:-1, opt:-1, memo:-1, track:-1, order:-1 }, headerRow:-1, cols:0, empty:true };
+  if (!matrix.length) return ds;
+  ds.empty = false;
+  ds.cols = matrix.reduce(function(m, r){ return Math.max(m, r.length); }, 0);
+
+  var headerRow = -1;
+  var scan = Math.min(matrix.length, 3);
+  for (var i = 0; i < scan; i++) {
+    var fieldHits = 0, qtyHit = false;
+    matrix[i].forEach(function(c){
+      var f = headerField(c);
+      if (f) fieldHits++;
+      if (f === 'qty') qtyHit = true;
+    });
+    if (qtyHit || fieldHits >= 2) { headerRow = i; break; }
+  }
+  ds.headerRow = headerRow;
+
+  var n = ds.cols;
+  var guess = { name:-1, qty:-1, opt:-1, memo:-1, track:-1, order:-1 };
+  var headers = [];
+
+  if (headerRow >= 0) {
+    headers = matrix[headerRow].map(function(c){ return String(c == null ? '' : c).trim(); });
+    headers.forEach(function(h, idx){
+      var f = headerField(h);
+      if (f && guess[f] < 0) guess[f] = idx;
+    });
+    ds.rows = matrix.slice(headerRow + 1).map(fillRow);
+  } else {
+    for (var k = 0; k < n; k++) headers.push(colLabel(k));
+    ds.rows = matrix.map(fillRow);
+  }
+
+  if (guess.name < 0 || guess.qty < 0) {
+    var stats = [];
+    for (var c = 0; c < n; c++) {
+      var vals = ds.rows.map(function(r){ return String(r[c] == null ? '' : r[c]).trim(); }).filter(Boolean);
+      var num = vals.filter(isNumericCell).length;
+      var numRatio = vals.length ? num / vals.length : 0;
+      var textLen = vals.filter(function(v){ return !isNumericCell(v); })
+                        .reduce(function(s, v){ return s + v.length; }, 0) /
+                    Math.max(1, vals.filter(function(v){ return !isNumericCell(v); }).length);
+      stats.push({ i:c, numRatio:numRatio, textLen:textLen, count:vals.length });
+    }
+    if (guess.name < 0) {
+      var nameCol = stats.slice().sort(function(a, b){
+        if (b.textLen !== a.textLen) return b.textLen - a.textLen;
+        return a.numRatio - b.numRatio;
+      })[0];
+      if (nameCol && nameCol.textLen > 0) guess.name = nameCol.i;
+    }
+    if (guess.qty < 0) {
+      var qtyCol = stats.filter(function(s){
+        return s.i !== guess.name && s.numRatio >= 0.75 && s.textLen <= 2;
+      }).sort(function(a, b){ return b.numRatio - a.numRatio; })[0];
+      if (qtyCol) guess.qty = qtyCol.i;
+    }
+  }
+
+  ds.headers = headers;
+  while (ds.headers.length < n) ds.headers.push(colLabel(ds.headers.length));
+  ds.map = guess;
+  return ds;
+
+  function fillRow(r){
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(String(r[i] == null ? '' : r[i]).trim());
+    return out;
+  }
+}
+
+function toItems(ds){
+  if (!ds || ds.empty) return [];
+  var out = [];
+  ds.rows.forEach(function(r){
+    var name = ds.map.name >= 0 ? r[ds.map.name] : '';
+    name = String(name == null ? '' : name).trim();
+    if (!name) return;
+    if (/^(합계|총계|소계|합|total)/i.test(name)) return;
+    if (isNumericCell(name)) return;
+    out.push({
+      name: name,
+      qty: ds.map.qty >= 0 ? parseQty(r[ds.map.qty]) : 1,
+      option: ds.map.opt >= 0 ? String(r[ds.map.opt] || '').trim() : '',
+      memo: ds.map.memo >= 0 ? String(r[ds.map.memo] || '').trim() : '',
+      track: ds.map.track >= 0 ? String(r[ds.map.track] || '').replace(/[^0-9]/g,'') : '',
+      order: ds.map.order >= 0 ? String(r[ds.map.order] || '').trim() : ''
+    });
+  });
+  return out;
+}
+
+function aliasIndexFor(name, aliases){
+  var n = norm(name);
+  if (!n) return -1;
+  var best = -1, bestScore = 0;
+  for (var i = 0; i < aliases.length; i++) {
+    var a = aliases[i] || {};
+    var koTerms = splitTerms(a.ko);
+    var zhTerms = splitTerms(a.zh);
+    var ok = false, score = 0;
+    if (koTerms.length) {
+      var allKo = koTerms.every(function(t){ return n.indexOf(t) >= 0; });
+      if (allKo) { ok = true; score = Math.max(score, koTerms.reduce(function(s, t){ return s + t.length; }, 0)); }
+    }
+    if (!ok && zhTerms.length) {
+      var allZh = zhTerms.every(function(t){ return n.indexOf(t) >= 0; });
+      if (allZh) { ok = true; score = Math.max(score, zhTerms.reduce(function(s, t){ return s + t.length; }, 0)); }
+    }
+    if (ok && score > bestScore) { bestScore = score; best = i; }
+  }
+  return best;
+}
+
+function buildClusters(items, aliases){
+  var clusters = [];
+  items.forEach(function(it){
+    var n = norm(it.name);
+    var ai = aliasIndexFor(it.name, aliases);
+
+    if (ai >= 0) {
+      var ac = null;
+      for (var i = 0; i < clusters.length; i++) if (clusters[i].aliasIndex === ai) { ac = clusters[i]; break; }
+      if (!ac) { ac = { aliasIndex:ai, rep:n, items:[], tracks:{} }; clusters.push(ac); }
+      ac.items.push(it);
+      if (it.track) ac.tracks[it.track] = true;
+      return;
+    }
+
+    if (it.track) {
+      for (var j = 0; j < clusters.length; j++) {
+        if (clusters[j].tracks[it.track]) { clusters[j].items.push(it); return; }
+      }
+    }
+
+    var best = null, bestS = 0;
+    clusters.forEach(function(c){
+      if (c.aliasIndex >= 0) return;
+      var s = dice(n, c.rep);
+      if (s > bestS) { bestS = s; best = c; }
+    });
+    if (best && bestS >= 0.52) {
+      best.items.push(it);
+      if (it.track) best.tracks[it.track] = true;
+    } else {
+      var t = {};
+      if (it.track) t[it.track] = true;
+      clusters.push({ aliasIndex:-1, rep:n, items:[it], tracks:t });
+    }
+  });
+  return clusters;
+}
+
+function sumQty(items){
+  return items.reduce(function(s, it){ return s + it.qty; }, 0);
+}
+
+function uniq(list){
+  var seen = {}, out = [];
+  list.forEach(function(v){
+    var s = String(v == null ? '' : v).trim();
+    if (!s || s === '-' || s === '—') return;
+    if (seen[s]) return;
+    seen[s] = true; out.push(s);
+  });
+  return out;
+}
+
+function matchAll(wisaItems, srcItems, aliases){
+  var wc = buildClusters(wisaItems, aliases);
+  var sc = buildClusters(srcItems, aliases);
+  var usedS = {}, usedW = {}, results = [], wOnly = [];
+
+  // 1) 짝꿍표로 묶인 상품끼리 먼저 연결
+  wc.forEach(function(w){
+    if (w.aliasIndex >= 0) {
+      var hit = null;
+      for (var i = 0; i < sc.length; i++) {
+        if (!usedS[i] && sc[i].aliasIndex === w.aliasIndex) { hit = sc[i]; usedS[i] = true; break; }
+      }
+      if (hit) { results.push(pairResult(w, hit, true)); return; }
+    }
+    wOnly.push(w);
+  });
+
+  // 2) 나머지는 이름 유사도와 운송장으로 연결
+  var cand = [];
+  wOnly.forEach(function(w, wi){
+    sc.forEach(function(s, si){
+      if (usedS[si]) return;
+      var trackHit = false;
+      Object.keys(w.tracks).some(function(t){ if (s.tracks[t]) { trackHit = true; return true; } return false; });
+      var score = dice(w.rep, s.rep);
+      if (trackHit) score = 1;
+      if (score >= 0.55) cand.push({ wi:wi, si:si, score:score });
+    });
+  });
+  cand.sort(function(a, b){ return b.score - a.score; });
+  var pairedW = {}, pairedS = {};
+  cand.forEach(function(c){
+    if (pairedW[c.wi] || pairedS[c.si]) return;
+    pairedW[c.wi] = true; pairedS[c.si] = true;
+    results.push(pairResult(wOnly[c.wi], sc[c.si], false));
+  });
+  wOnly.forEach(function(w, wi){ if (!pairedW[wi]) results.push(singleResult('wisaOnly', w)); });
+  sc.forEach(function(s, si){ if (!usedS[si] && !pairedS[si]) results.push(singleResult('srcOnly', s)); });
+
+  var rank = { miss:0, qty:1, ok:2 };
+  results.sort(function(a, b){
+    if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+    return String(a.title).localeCompare(String(b.title), 'ko');
+  });
+  return results;
+}
+
+function pairResult(w, s, byAlias){
+  var wq = sumQty(w.items), sq = sumQty(s.items);
+  var status = wq === sq ? 'ok' : 'qty';
+  var namesW = uniq(w.items.map(function(it){ return it.name; }));
+  var namesS = uniq(s.items.map(function(it){ return it.name; }));
+  return {
+    status: status,
+    byAlias: !!byAlias,
+    qtyW: wq,
+    qtyS: sq,
+    diff: wq - sq,
+    namesW: namesW,
+    namesS: namesS,
+    title: (namesW[0] || '') + ' / ' + (namesS[0] || ''),
+    optionsW: uniq(w.items.map(function(it){ return it.option; })),
+    optionsS: uniq(s.items.map(function(it){ return it.option; })),
+    tracks: uniq([].concat(
+      w.items.map(function(it){ return it.track; }),
+      s.items.map(function(it){ return it.track; })
+    )),
+    ordersW: uniq(w.items.map(function(it){ return it.order; })),
+    ordersS: uniq(s.items.map(function(it){ return it.order; })),
+    memosW: uniq(w.items.map(function(it){ return it.memo; })),
+    memosS: uniq(s.items.map(function(it){ return it.memo; })),
+    itemsW: w.items,
+    itemsS: s.items
+  };
+}
+
+function singleResult(which, c){
+  var names = uniq(c.items.map(function(it){ return it.name; }));
+  var onWisa = which === 'wisaOnly';
+  return {
+    status: 'miss',
+    byAlias: c.aliasIndex >= 0,
+    missSide: onWisa ? 'src' : 'wisa',
+    qtyW: onWisa ? sumQty(c.items) : 0,
+    qtyS: onWisa ? 0 : sumQty(c.items),
+    diff: 0,
+    namesW: onWisa ? names : [],
+    namesS: onWisa ? [] : names,
+    title: names[0] || '',
+    optionsW: onWisa ? uniq(c.items.map(function(it){ return it.option; })) : [],
+    optionsS: onWisa ? [] : uniq(c.items.map(function(it){ return it.option; })),
+    tracks: uniq(c.items.map(function(it){ return it.track; })),
+    ordersW: onWisa ? uniq(c.items.map(function(it){ return it.order; })) : [],
+    ordersS: onWisa ? [] : uniq(c.items.map(function(it){ return it.order; })),
+    memosW: onWisa ? uniq(c.items.map(function(it){ return it.memo; })) : [],
+    memosS: onWisa ? [] : uniq(c.items.map(function(it){ return it.memo; })),
+    itemsW: onWisa ? c.items : [],
+    itemsS: onWisa ? [] : c.items
+  };
+}
+
+var SEED_ALIASES = [
+  { ko:'원숭이 노트북 가방', zh:'小猴子笔记本包' },
+  { ko:'체리 키링 세트',     zh:'樱桃钥匙扣套装' },
+  { ko:'고양이 머그컵',      zh:'猫咪马克杯' },
+  { ko:'별빛 스티커 팩',     zh:'星光贴纸包' },
+  { ko:'토끼 파우치',        zh:'兔子收纳包' }
+];
+
+var SAMPLE_WISA = [
+  ['주문번호','주문일','상품명','옵션','수량','받는사람'],
+  ['S1041','2026-11-22','원숭이 노트북 가방','그레이','2','김서연'],
+  ['S1042','2026-11-22','체리 키링 세트','레드','3','박준호'],
+  ['S1043','2026-11-23','고양이 머그컵','화이트','1','이하늘'],
+  ['S1044','2026-11-24','원숭이 노트북 가방','베이지','1','정우진'],
+  ['S1045','2026-11-25','별빛 스티커 팩','-','4','한지민'],
+  ['S1046','2026-11-25','토끼 파우치','핑크','2','오세린'],
+  ['S1047','2026-11-26','구름 무드등','-','1','최민지']
+].map(function(r){ return r.join('\t'); }).join('\n');
+
+var SAMPLE_SRC = [
+  ['주문번호','상품명','옵션','수량','배대지','운송장'],
+  ['TB88201','小猴子笔记本包 灰色','灰色','2','노빠꾸','302145678901'],
+  ['TB88202','樱桃钥匙扣套装','红色','3','노빠꾸','302145678901'],
+  ['TB88203','猫咪马克杯','白色','1','노빠꾸','302145678902'],
+  ['TB88204','小猴子笔记本包 米色','米色','1','노빠꾸','302145678902'],
+  ['TB88205','星光贴纸包','-','3','노빠꾸','302145678903'],
+  ['TB88206','兔子收纳包','粉色','1','노빠꾸','302145678903'],
+  ['TB88207','猫咪发夹 5개입','-','5','노빠꾸','302145678904']
+].map(function(r){ return r.join('\t'); }).join('\n');
+/* ===================== CORE-END ===================== */
+
+/* ===================== 화면 ===================== */
+(function(){
+  'use strict';
+
+  var ALIAS_KEY = 'susim-matcher-aliases-v1';
+  var DRAFT_KEY = 'susim-matcher-draft-v1';
+  var SIDES = ['wisa', 'src'];
+
+  var el = {
+    wisaText: document.getElementById('wisaText'),
+    srcText: document.getElementById('srcText'),
+    wisaCount: document.getElementById('wisaCount'),
+    srcCount: document.getElementById('srcCount'),
+    wisaLoaded: document.getElementById('wisaLoaded'),
+    srcLoaded: document.getElementById('srcLoaded'),
+    wisaMap: document.getElementById('wisaMap'),
+    srcMap: document.getElementById('srcMap'),
+    wisaMapWrap: document.getElementById('wisaMapWrap'),
+    srcMapWrap: document.getElementById('srcMapWrap'),
+    wisaHeadInfo: document.getElementById('wisaHeadInfo'),
+    srcHeadInfo: document.getElementById('srcHeadInfo'),
+    aliasList: document.getElementById('aliasList'),
+    aliasCount: document.getElementById('aliasCount'),
+    resultSection: document.getElementById('resultSection'),
+    cards: document.getElementById('cards'),
+    ctOk: document.getElementById('ctOk'),
+    ctQty: document.getElementById('ctQty'),
+    ctMiss: document.getElementById('ctMiss'),
+    nAll: document.getElementById('nAll'),
+    nOk: document.getElementById('nOk'),
+    nQty: document.getElementById('nQty'),
+    nMiss: document.getElementById('nMiss'),
+    toast: document.getElementById('toast')
+  };
+
+  var state = {
+    ds: { wisa: emptyDs(), src: emptyDs() },
+    aliases: loadAliases(),
+    results: null,
+    filter: 'all',
+    ran: false
+  };
+
+  function emptyDs(){ return { headers:[], rows:[], map:{ name:-1, qty:-1, opt:-1, memo:-1, track:-1, order:-1 }, headerRow:-1, cols:0, empty:true }; }
+
+  function $(id){ return document.getElementById(id); }
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.classList.remove('show'); }, 3200);
+  }
+
+  /* ---------- 짝꿍표 ---------- */
+  function loadAliases(){
+    try {
+      var raw = localStorage.getItem(ALIAS_KEY);
+      if (raw !== null) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          return arr.map(function(a){ return { ko:String((a && a.ko) || ''), zh:String((a && a.zh) || '') }; });
+        }
+      }
+    } catch(e) {}
+    return SEED_ALIASES.map(function(a){ return { ko:a.ko, zh:a.zh }; });
+  }
+
+  function saveAliases(){
+    try { localStorage.setItem(ALIAS_KEY, JSON.stringify(state.aliases)); } catch(e) {}
+  }
+
+  function renderAliases(){
+    el.aliasList.innerHTML = state.aliases.map(function(a, i){
+      return '<div class="alias-row" data-i="' + i + '">' +
+        '<input class="alias-ko" type="text" value="' + esc(a.ko) + '" placeholder="위사 상품명" aria-label="위사 상품명">' +
+        '<span class="ar">↔</span>' +
+        '<input class="alias-zh" type="text" value="' + esc(a.zh) + '" placeholder="타오바오 상품명" aria-label="타오바오 상품명">' +
+        '<button class="del" type="button" aria-label="이 짝꿍 지우기">✕</button>' +
+      '</div>';
+    }).join('');
+    el.aliasCount.textContent = state.aliases.length + '쌍';
+  }
+
+  el.aliasList.addEventListener('input', function(e){
+    var row = e.target.closest('.alias-row');
+    if (!row) return;
+    var i = +row.getAttribute('data-i');
+    if (!state.aliases[i]) return;
+    if (e.target.classList.contains('alias-ko')) state.aliases[i].ko = e.target.value;
+    if (e.target.classList.contains('alias-zh')) state.aliases[i].zh = e.target.value;
+    saveAliases();
+    scheduleRerun();
+  });
+
+  el.aliasList.addEventListener('click', function(e){
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    var row = btn.closest('.alias-row');
+    var i = +row.getAttribute('data-i');
+    state.aliases.splice(i, 1);
+    saveAliases();
+    renderAliases();
+    scheduleRerun();
+  });
+
+  $('aliasAdd').addEventListener('click', function(){
+    state.aliases.push({ ko:'', zh:'' });
+    saveAliases();
+    renderAliases();
+    var rows = el.aliasList.querySelectorAll('.alias-row');
+    var last = rows[rows.length - 1];
+    if (last) last.querySelector('.alias-ko').focus();
+  });
+
+  $('aliasReset').addEventListener('click', function(){
+    if (!confirm('짝꿍표를 예시 5쌍으로 되돌립니다. 지금 적어 둔 내용은 사라집니다')) return;
+    state.aliases = SEED_ALIASES.map(function(a){ return { ko:a.ko, zh:a.zh }; });
+    saveAliases();
+    renderAliases();
+    scheduleRerun();
+    toast('예시 짝꿍표로 되돌렸습니다');
+  });
+
+  /* ---------- 입력 읽기 ---------- */
+  function parseSide(side){
+    var ta = side === 'wisa' ? el.wisaText : el.srcText;
+    var ds = buildDataset(ta.value);
+    state.ds[side] = ds;
+    renderMap(side);
+    var cnt = side === 'wisa' ? el.wisaCount : el.srcCount;
+    var n = ds.empty ? 0 : toItems(ds).length;
+    cnt.textContent = n + '행';
+    cnt.className = 'chip' + (n ? '' : ' gray');
+  }
+
+  function renderMap(side){
+    var ds = state.ds[side];
+    var wrap = side === 'wisa' ? el.wisaMapWrap : el.srcMapWrap;
+    var box = side === 'wisa' ? el.wisaMap : el.srcMap;
+    var info = side === 'wisa' ? el.wisaHeadInfo : el.srcHeadInfo;
+    if (!ds || ds.empty) { wrap.classList.remove('show'); box.innerHTML = ''; return; }
+    wrap.classList.add('show');
+    info.textContent = ds.headerRow >= 0 ? '· 머리글 자동 인식' : '· 머리글 없이 읽음';
+    var opts = function(cur){
+      var out = '<option value="-1"' + (cur < 0 ? ' selected' : '') + '>없음</option>';
+      ds.headers.forEach(function(h, i){
+        var label = String(h || '').trim() || colLabel(i);
+        if (label.length > 12) label = label.slice(0, 12) + '…';
+        out += '<option value="' + i + '"' + (cur === i ? ' selected' : '') + '>' + esc(colLabel(i) + ' · ' + label) + '</option>';
+      });
+      return out;
+    };
+    box.innerHTML = FIELDS.map(function(f){
+      return '<label>' + f.label + '<select data-side="' + side + '" data-field="' + f.k + '">' + opts(ds.map[f.k]) + '</select></label>';
+    }).join('');
+  }
+
+  document.addEventListener('change', function(e){
+    var sel = e.target.closest('select[data-field]');
+    if (!sel) return;
+    var side = sel.getAttribute('data-side');
+    var field = sel.getAttribute('data-field');
+    state.ds[side].map[field] = parseInt(sel.value, 10);
+    var cnt = side === 'wisa' ? el.wisaCount : el.srcCount;
+    var n = toItems(state.ds[side]).length;
+    cnt.textContent = n + '행';
+    scheduleRerun();
+  });
+
+  var parseTimers = {};
+  function scheduleParse(side){
+    if (parseTimers[side]) clearTimeout(parseTimers[side]);
+    parseTimers[side] = setTimeout(function(){ parseSide(side); saveDraft(); }, 320);
+  }
+
+  el.wisaText.addEventListener('input', function(){ scheduleParse('wisa'); });
+  el.srcText.addEventListener('input', function(){ scheduleParse('src'); });
+
+  function saveDraft(){
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ wisa: el.wisaText.value, src: el.srcText.value }));
+    } catch(e) {}
+  }
+
+  function loadDraft(){
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && typeof d.wisa === 'string') el.wisaText.value = d.wisa;
+      if (d && typeof d.src === 'string') el.srcText.value = d.src;
+    } catch(e) {}
+  }
+
+  /* ---------- 파일 ---------- */
+  function readAsText(buf){
+    try { return new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+    catch(e) {
+      try { return new TextDecoder('euc-kr').decode(buf); }
+      catch(e2) { return new TextDecoder('utf-8').decode(buf); }
+    }
+  }
+
+  function handleFile(file, side){
+    if (!file) return;
+    var isExcel = /\.(xlsx|xls)$/i.test(file.name);
+
+    if (isExcel) {
+      if (!window.XLSX) {
+        toast('엑셀 파일을 읽으려면 인터넷 연결이 한 번 필요합니다. CSV로 저장해 올려 주세요');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        try {
+          var wb = XLSX.read(new Uint8Array(reader.result), { type:'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var matrix = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'' });
+          var text = matrix.map(function(r){ return r.map(function(c){ return String(c == null ? '' : c).replace(/\t/g,' '); }).join('\t'); }).join('\n');
+          applyText(side, text, file.name);
+        } catch(err) {
+          toast('엑셀 파일을 읽지 못했습니다. CSV로 저장해 올려 주세요');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+
+    var r2 = new FileReader();
+    r2.onload = function(){
+      var text = readAsText(r2.result);
+      applyText(side, text, file.name);
+    };
+    r2.readAsArrayBuffer(file);
+  }
+
+  function applyText(side, text, filename){
+    var ta = side === 'wisa' ? el.wisaText : el.srcText;
+    var loadedEl = side === 'wisa' ? el.wisaLoaded : el.srcLoaded;
+    ta.value = String(text || '').replace(/\r/g,'');
+    parseSide(side);
+    saveDraft();
+    var n = toItems(state.ds[side]).length;
+    loadedEl.textContent = '📄 ' + filename + ' · ' + n + '행 읽음';
+  }
+
+  ['wisa', 'src'].forEach(function(side){
+    var input = $(side === 'wisa' ? 'wisaFile' : 'srcFile');
+    input.addEventListener('change', function(){
+      handleFile(input.files[0], side);
+      input.value = '';
+    });
+    var drop = document.querySelector('.drop[data-side="' + side + '"]');
+    ['dragenter', 'dragover'].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('hot'); });
+    });
+    ['dragleave', 'drop'].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('hot'); });
+    });
+    drop.addEventListener('drop', function(e){
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f, side);
+    });
+  });
+
+  /* ---------- 실행 ---------- */
+  var rerunTimer = null;
+  function scheduleRerun(){
+    if (!state.ran) return;
+    if (rerunTimer) clearTimeout(rerunTimer);
+    rerunTimer = setTimeout(function(){ runMatch(true); }, 400);
+  }
+
+  function runMatch(quiet){
+    var wisa = toItems(state.ds.wisa);
+    var src = toItems(state.ds.src);
+    if (!wisa.length && !src.length) {
+      if (!quiet) toast('먼저 위사 주문내역이나 배대지 내역을 넣어 주세요');
+      return;
+    }
+    var aliases = state.aliases.filter(function(a){ return a.ko || a.zh; });
+    var res = matchAll(wisa, src, aliases);
+    state.results = res;
+    state.ran = true;
+    state.filter = state.filter || 'all';
+    renderResults();
+    el.resultSection.classList.add('show');
+    if (!quiet) {
+      el.resultSection.scrollIntoView({ behavior:'smooth', block:'start' });
+      toast('대조를 마쳤습니다 · 정상 ' + countOf('ok') + '건 · 확인 ' + countOf('qty') + '건 · 누락 ' + countOf('miss') + '건');
+    }
+  }
+
+  function countOf(st){
+    if (!state.results) return 0;
+    return state.results.filter(function(r){ return r.status === st; }).length;
+  }
+
+  function qtyText(r){
+    if (r.status === 'miss') {
+      if (r.missSide === 'src') return '위사 ' + r.qtyW + ' · 배대지 0';
+      return '위사 0 · 배대지 ' + r.qtyS;
+    }
+    if (r.status === 'ok') return '위사 ' + r.qtyW + ' · 배대지 ' + r.qtyS;
+    var d = Math.abs(r.diff);
+    return '위사 ' + r.qtyW + ' · 배대지 ' + r.qtyS + ' · ' + (r.diff > 0 ? '위사가 ' : '배대지가 ') + d + '개 많음';
+  }
+
+  function badgeOf(st){
+    if (st === 'ok') return '<span class="badge ok">✅ 정상 매칭</span>';
+    if (st === 'qty') return '<span class="badge qty">⚠️ 수량 · 옵션 확인 필요</span>';
+    return '<span class="badge miss">❌ 누락 · 미발주 의심</span>';
+  }
+
+  function rowTable(items, sideLabel){
+    if (!items.length) return '';
+    var rows = items.map(function(it){
+      return '<tr><td>' + esc(it.order || '-') + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.option || '-') +
+        '</td><td>' + it.qty + '</td><td>' + esc(it.track || '-') + '</td></tr>';
+    }).join('');
+    return '<details><summary>' + sideLabel + ' 근거 ' + items.length + '행 보기</summary>' +
+      '<table class="rows-table"><thead><tr><th>주문번호</th><th>상품명</th><th>옵션</th><th>수량</th><th>운송장</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></details>';
+  }
+
+  function cardHTML(r){
+    var cls = r.status === 'ok' ? 'ok' : (r.status === 'qty' ? 'qty' : 'miss');
+    var h = '<article class="rcard ' + cls + '" data-status="' + r.status + '">';
+    h += '<div class="rc-head">' + badgeOf(r.status) + '<span class="qtyline' + (r.status === 'qty' ? ' d' : '') + '">' + esc(qtyText(r)) + '</span></div>';
+    h += '<div class="names">';
+    if (r.namesW.length) {
+      h += '<div class="nm"><span class="tag w">위사</span><span>' + esc(r.namesW.join(' / ')) + '</span></div>';
+    } else {
+      h += '<div class="nm miss-row"><span class="tag w">위사</span><span class="x">이 상품의 위사 주문을 찾지 못했습니다</span></div>';
+    }
+    if (r.namesS.length) {
+      h += '<div class="nm"><span class="tag s">배대지</span><span>' + esc(r.namesS.join(' / ')) + '</span></div>';
+    } else {
+      h += '<div class="nm miss-row"><span class="tag s">배대지</span><span class="x">배대지에서 이 상품을 찾지 못했습니다</span></div>';
+    }
+    h += '</div>';
+
+    var tags = [];
+    if (r.optionsW.length) tags.push('위사 옵션 ' + r.optionsW.join(' / '));
+    if (r.optionsS.length) tags.push('배대지 옵션 ' + r.optionsS.join(' / '));
+    if (r.ordersW.length) tags.push('위사 주문번호 ' + r.ordersW.join(' / '));
+    if (r.ordersS.length) tags.push('배대지 주문번호 ' + r.ordersS.join(' / '));
+    if (r.tracks.length) tags.push('운송장 ' + r.tracks.join(' / '));
+    if (r.byAlias) tags.push('짝꿍표로 연결');
+    if (tags.length) {
+      h += '<div class="meta">' + tags.map(function(t){ return '<span class="mtag">' + esc(t) + '</span>'; }).join('') + '</div>';
+    }
+    h += rowTable(r.itemsW, '위사');
+    h += rowTable(r.itemsS, '배대지');
+    h += '</article>';
+    return h;
+  }
+
+  function renderResults(){
+    var res = state.results || [];
+    el.ctOk.textContent = countOf('ok');
+    el.ctQty.textContent = countOf('qty');
+    el.ctMiss.textContent = countOf('miss');
+    el.nAll.textContent = res.length;
+    el.nOk.textContent = countOf('ok');
+    el.nQty.textContent = countOf('qty');
+    el.nMiss.textContent = countOf('miss');
+
+    var list = res.filter(function(r){ return state.filter === 'all' || r.status === state.filter; });
+    if (!list.length) {
+      el.cards.innerHTML = '<div class="empty">이 갈래에 해당하는 항목이 없습니다</div>';
+      return;
+    }
+    el.cards.innerHTML = list.map(cardHTML).join('');
+  }
+
+  document.querySelectorAll('.rtab').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.rtab').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      state.filter = b.getAttribute('data-filter');
+      renderResults();
+    });
+  });
+
+  function csvCell(v){
+    return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
+  }
+
+  $('csvBtn').addEventListener('click', function(){
+    if (!state.results || !state.results.length) { toast('먼저 매칭을 실행해 주세요'); return; }
+    var head = ['상태','위사 상품명','배대지 상품명','위사 수량','배대지 수량','차이','위사 옵션','배대지 옵션','운송장','비고'];
+    var label = { ok:'정상 매칭', qty:'수량 확인 필요', miss:'누락 의심' };
+    var rows = [head];
+    state.results.forEach(function(r){
+      var note = '';
+      if (r.status === 'miss') note = r.missSide === 'src' ? '배대지에서 찾지 못함' : '위사 주문에서 찾지 못함';
+      else if (r.status === 'qty') note = r.diff > 0 ? '위사가 ' + r.diff + '개 많음' : '배대지가 ' + Math.abs(r.diff) + '개 많음';
+      rows.push([
+        label[r.status],
+        r.namesW.join(' / '),
+        r.namesS.join(' / '),
+        r.qtyW,
+        r.qtyS,
+        r.diff,
+        r.optionsW.join(' / '),
+        r.optionsS.join(' / '),
+        r.tracks.join(' / '),
+        note
+      ]);
+    });
+    var csv = '\ufeff' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+    var d = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+    var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '수심-배송매칭-' + stamp + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    toast('CSV 파일을 내려받았습니다');
+  });
+
+  /* ---------- 예시 · 비우기 ---------- */
+  $('sampleBtn').addEventListener('click', function(){
+    if (!state.aliases.length) {
+      state.aliases = SEED_ALIASES.map(function(a){ return { ko:a.ko, zh:a.zh }; });
+      saveAliases();
+      renderAliases();
+    }
+    el.wisaText.value = SAMPLE_WISA;
+    el.srcText.value = SAMPLE_SRC;
+    parseSide('wisa');
+    parseSide('src');
+    saveDraft();
+    $('wisaLoaded').textContent = '✨ 예시 데이터';
+    $('srcLoaded').textContent = '✨ 예시 데이터';
+    runMatch(false);
+  });
+
+  $('clearBtn').addEventListener('click', function(){
+    el.wisaText.value = '';
+    el.srcText.value = '';
+    $('wisaLoaded').textContent = '';
+    $('srcLoaded').textContent = '';
+    state.ds = { wisa: emptyDs(), src: emptyDs() };
+    state.results = null;
+    state.ran = false;
+    parseSide('wisa');
+    parseSide('src');
+    el.resultSection.classList.remove('show');
+    el.cards.innerHTML = '';
+    try { localStorage.removeItem(DRAFT_KEY); } catch(e) {}
+    toast('입력을 비웠습니다. 짝꿍표는 그대로 남습니다');
+  });
+
+  $('runBtn').addEventListener('click', function(){
+    parseSide('wisa');
+    parseSide('src');
+    runMatch(false);
+  });
+
+  /* ---------- 시작 ---------- */
+  renderAliases();
+  loadDraft();
+  parseSide('wisa');
+  parseSide('src');
+})();
+</script>
+</body>
+</html>
