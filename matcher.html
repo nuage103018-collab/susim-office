@@ -1114,6 +1114,7 @@ var SAMPLE_SRC = [
     state.filter = state.filter || 'all';
     renderResults();
     el.resultSection.classList.add('show');
+    if (quiet) { el.toast.classList.remove('show'); }
     if (!quiet) {
       el.resultSection.scrollIntoView({ behavior:'smooth', block:'start' });
       toast('대조를 마쳤습니다 · 정상 ' + countOf('ok') + '건 · 확인 ' + countOf('qty') + '건 · 누락 ' + countOf('miss') + '건');
@@ -1175,7 +1176,7 @@ var SAMPLE_SRC = [
     if (r.ordersW.length) tags.push('위사 주문번호 ' + r.ordersW.join(' / '));
     if (r.ordersS.length) tags.push('배대지 주문번호 ' + r.ordersS.join(' / '));
     if (r.tracks.length) tags.push('운송장 ' + r.tracks.join(' / '));
-    if (r.byAlias) tags.push('짝꿍표로 연결');
+    if (r.byAlias && r.status !== 'miss') tags.push('짝꿍표로 연결');
     if (tags.length) {
       h += '<div class="meta">' + tags.map(function(t){ return '<span class="mtag">' + esc(t) + '</span>'; }).join('') + '</div>';
     }
